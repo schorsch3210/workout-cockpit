@@ -6,6 +6,10 @@ import { fakeTrainer } from './fake.js';
 
 const view = (bytes) => new DataView(Uint8Array.from(bytes).buffer);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Wartet auf ein Ereignis statt auf eine feste Zeit, damit ein langsamer PC den Test nicht stört.
+async function until(check) {
+  for (let i = 0; i < 300 && !check(); i++) await wait(10);
+}
 function setup(options) {
   const fake = fakeTrainer(options);
   const states = [];
@@ -52,7 +56,7 @@ test('verbindet sich nach Abbruch neu und setzt die Vorgabe wieder', async () =>
   t.sent.length = 0;
   t.device.failures = 1;
   t.device.gatt.disconnect();
-  await wait(60);
+  await until(() => t.sent.length >= 3);
   assert.deepEqual(t.sent, [[0], [7], [5, 150, 0]]);
   assert.deepEqual(t.states.slice(-2), ['sucht', 'verbunden']);
 });
@@ -62,7 +66,7 @@ test('gibt nach mehreren Versuchen auf und lässt sich neu verbinden', async () 
   await t.trainer.setPower(150);
   t.device.failures = 3;
   t.device.gatt.disconnect();
-  await wait(80);
+  await until(() => t.states.at(-1) === 'getrennt');
   assert.equal(t.states.at(-1), 'getrennt');
   assert.equal(t.trainer.target, null);
   await t.trainer.connect();

@@ -35,10 +35,11 @@ export function clock(seconds) {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${rest}` : rest.replace(/^0/, '');
 }
 
-export function describePart(p, factor = 1) {
+export function describeWatts(p, factor = 1) {
   const [a, b] = [p.from, p.to].map((w) => Math.round(w * factor));
-  return `${p.label} · ${formatDuration(p.seconds)} · ${a === b ? a : `${a} → ${b}`} W`;
+  return `${a === b ? a : `${a} → ${b}`} W`;
 }
+export const describePart = (p, factor) => `${p.label} · ${formatDuration(p.seconds)} · ${describeWatts(p, factor)}`;
 
 // state: 'waiting' (wartet aufs Treten) | 'running' | 'paused' | 'lost' (Trainer weg) | 'done'
 export function createRide(parts) {

@@ -104,4 +104,5 @@ dd { margin: 0; font-size: 2rem; font-weight: 300; letter-spacing: -.03em; line-
 .zone-7 { --zone: var(--z7); }
 .segment { cursor: pointer; }
 .segment:hover .hit { fill: light-dark(#0000001a, #ffffff26); }
-.bar-info { min-height: 3em; margin: 0 0 .5rem; font-size: .9rem; }
+.bar-info { display: flex; align-items: center; gap: .8rem; min-height: 3.2rem; margin: 0 0 .5rem; font-size: .9rem; line-height: 1.4; }
+.bar-info strong { flex: none; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }

@@ -5,6 +5,10 @@ import { fakeHeart } from './fake.js';
 
 const view = (bytes) => new DataView(Uint8Array.from(bytes).buffer);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Wartet auf ein Ereignis statt auf eine feste Zeit, damit ein langsamer PC den Test nicht stört.
+async function until(check) {
+  for (let i = 0; i < 300 && !check(); i++) await wait(10);
+}
 function setup() {
   const fake = fakeHeart();
   const states = [];
@@ -25,7 +29,7 @@ test('verbindet sich nach Abbruch neu und zählt jeden Wert nur einmal', async (
   h.beat([0, 120]);
   h.device.failures = 1;
   h.device.gatt.disconnect();
-  await wait(50);
+  await until(() => h.states.length === 4);
   h.beat([0, 121]);
   assert.deepEqual(h.beats, [120, 121]);
   assert.deepEqual(h.states, ['verbindet', 'verbunden', 'sucht', 'verbunden']);

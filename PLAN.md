@@ -9,9 +9,8 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
   Test am 23.12.2026 mit dem echten Kickr Core (1. Generation, Edge oder Chrome, Windows): Werte und Watt-Vorgabe klappen.
   Offen: Der Polar H10 verbindet sich, sendet aber nichts und trennt nach 19 bis 20 s. Wahrscheinlich der sichere
   Modus neuer Polar-Firmware (ab 4.1.10). Lösung laut Berichten: Firmware 4.3.2, dann in Polar Flow ausschalten.
-- [ ] **2. Trainingsansicht:** Start, Pause, aktueller Block, Restzeit, Soll- und Ist-Watt, nächster Block.
-  Gebaut und mit nachgestelltem Trainer geprüft. Zuerst „Kurztest 5 min“ am echten Kickr fahren. Dabei prüfen:
-  Bleibt die Zeit stehen, wenn man nicht tritt? Lässt sich danach leicht wieder antreten? Passt das Tempo der Wechsel?
+- [x] **2. Trainingsansicht:** Start, Pause, aktueller Block, Restzeit, Soll- und Ist-Watt, nächster Block.
+  Am echten Kickr Core getestet, laut Nutzer „super“ (23.12.2026).
   Regeln: Die Zeit läuft nur beim Treten. Steht sie, gibt die App 50 W vor. Rampen steigen fliessend.
 - [ ] **3. Aufzeichnung:** Fahrt auf dem Gerät speichern, auch nach einem Abbruch.
 - [ ] **4. Export (freiwillig):** Datei für Strava, Garmin Connect oder Intervals.icu.

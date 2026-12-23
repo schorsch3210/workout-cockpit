@@ -4,7 +4,7 @@ import { h } from './dom.js';
 import { describeCadence, formatDuration, segments } from './edit.js';
 import { estimateLoad, totalSeconds } from './model.js';
 import { drawProfile } from './profile.js';
-import { clock, createRide, describePart, rideParts } from './ride.js';
+import { clock, createRide, describePart, describeWatts, rideParts } from './ride.js';
 import { GROUPS, loadFtp, saveFtp, validFtp } from './store.js';
 import { createTrainer } from './trainer.js';
 
@@ -144,7 +144,10 @@ function showBar({ start: at }) {
   const target = $(ride ? 'ride-info' : 'preview-info');
   if (!parts) { target.textContent = 'Trage zuerst deinen FTP ein, dann erscheinen hier die Watt.'; return; }
   const part = parts.findLast((p) => p.start <= at);
-  target.textContent = [describePart(part, ride?.snapshot().factor), part.round && `Runde ${part.round}`, `Zone ${part.zone}`, describeCadence(part), `ab ${clock(part.start)}`].filter(Boolean).join(' · ');
+  target.replaceChildren(
+    h('strong', {}, describeWatts(part, ride?.snapshot().factor)),
+    h('span', {}, [part.label, formatDuration(part.seconds), part.round && `Runde ${part.round}`, part.label !== `Zone ${part.zone}` && `Zone ${part.zone}`, describeCadence(part), `ab ${clock(part.start)}`].filter(Boolean).join(' · ')),
+  );
   clearTimeout(barTimer);
   if (ride) barTimer = setTimeout(() => { target.textContent = BAR_HINT; }, 8000);
 }
