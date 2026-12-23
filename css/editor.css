@@ -148,7 +148,15 @@ details[open] summary { margin-bottom: .5rem; }
 #own-note:empty, #library-linked:empty { display: none; }
 #own-message { margin: 0 0 .5rem; }
 #own-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#own-list li { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: center; }
+#own-list li { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; align-items: center; }
+#own-list .renaming { display: block; }
+.rename { grid-template-columns: 1fr auto auto; gap: .5rem; align-items: center; }
+.rename [type=submit] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+@media (max-width: 34rem) {
+  #own-list li { grid-template-columns: 1fr 1fr; padding-bottom: .5rem; }
+  #own-list li > :first-child, .rename input { grid-column: 1 / -1; }
+  .rename { grid-template-columns: 1fr 1fr; }
+}
 #own-list .what { padding: .35rem .7rem; }
 #own-list .variant { overflow-wrap: anywhere; }
 #library-save { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
@@ -272,6 +280,7 @@ footer a { color: inherit; display: inline-block; padding: .5rem 0; }
 [data-design=glass] :where(:scope) option { color: #14202b; background: #fff; }
 [data-design=glass] :where(:scope) button { border-radius: 2rem; }
 [data-design=glass] :where(:scope) button.secondary, [data-design=glass] :where(:scope) button.small { color: var(--text); background: light-dark(#ffffff80, #ffffff1a); border-color: var(--line); }
+[data-design=glass] :where(:scope) .rename [type=submit] { color: var(--on-accent); background: var(--accent); }
 [data-design=glass] :where(:scope) button.variant { border-radius: 1.1rem; }
 [data-design=glass] :where(:scope) .add { margin-top: .8rem; }
 [data-design=glass] :where(:scope) .add button { flex: 1 1 auto; background: var(--glass); }

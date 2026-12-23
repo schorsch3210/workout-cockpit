@@ -29,5 +29,14 @@ export function saveOwn(workout, id) {
   store([...list.filter((w) => w !== existing), entry]);
   return entry.id;
 }
+// Ändert nur den Namen.
+export function renameOwn(id, value) {
+  const name = value.trim();
+  if (!name) throw new Error('Bitte einen Namen eingeben.');
+  const list = listOwn();
+  if (!list.some((w) => w.id === id)) throw new Error('Das Training gibt es nicht mehr.');
+  if (list.some((w) => w.id !== id && key(w.name) === key(name))) throw new Error(`„${name}“ gibt es in „Eigene Trainings“ schon. Bitte nimm einen anderen Namen.`);
+  store(list.map((w) => (w.id === id ? { ...w, name } : w)));
+}
 export const removeOwn = (id) => store(listOwn().filter((w) => w.id !== id));
 export const forgetOwn = (profile) => localStorage.removeItem(keyFor(KEY, profile));

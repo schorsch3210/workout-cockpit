@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const map = new Map();
 globalThis.localStorage = { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v), removeItem: (k) => map.delete(k) };
-const { forgetOwn, listOwn, removeOwn, saveOwn } = await import('../js/own.js');
+const { forgetOwn, listOwn, removeOwn, renameOwn, saveOwn } = await import('../js/own.js');
 const { addProfile, setActive } = await import('../js/profiles.js');
 const { step } = await import('../js/model.js');
 const workout = (name, more = {}) => ({ name, target: 'POWER', unit: '%', blocks: [step(300, 80)], ...more });
@@ -43,4 +43,15 @@ test('Beschädigter Speicher verhindert den Start nicht', () => {
   assert.deepEqual(listOwn(), []);
   map.set('cockpit-workouts', JSON.stringify([workout('Gut'), workout('Leer', { blocks: [] })]));
   assert.deepEqual(listOwn().map((w) => w.name), ['Gut']);
+});
+test('Umbenennen ändert nur den Namen', () => {
+  const id = saveOwn(workout('Alt'));
+  saveOwn(workout('Andere'));
+  renameOwn(id, '  Neu ');
+  assert.deepEqual(listOwn().find((w) => w.id === id), { id, ...workout('Neu') });
+  renameOwn(id, 'NEU');
+  assert.throws(() => renameOwn(id, 'andere'), /gibt es in/);
+  assert.throws(() => renameOwn(id, ' '), /Namen eingeben/);
+  assert.throws(() => renameOwn('weg', 'X'), /nicht mehr/);
+  assert.deepEqual(listOwn().map((w) => w.name), ['Andere', 'NEU']);
 });

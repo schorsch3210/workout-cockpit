@@ -4,7 +4,7 @@ import { getWorkout, initBuilder, loadWorkout, setLibraryId, setRide, startWith 
 import { h } from './dom.js';
 import { formatDuration } from './edit.js';
 import { estimateLoad, totalSeconds } from './model.js';
-import { listOwn, removeOwn, saveOwn } from './own.js';
+import { listOwn, removeOwn, renameOwn, saveOwn } from './own.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 export function initEditor({ onDone, onList }) {
   let ftp = null;
   let before = '';
+  let openedId; // das eigene Training, mit dem der Editor geöffnet wurde
   let active = false;
   const content = ({ name, unit, blocks }) => JSON.stringify({ name, unit, blocks });
   const changed = () => active && content(getWorkout()) !== before;
@@ -32,13 +33,59 @@ export function initEditor({ onDone, onList }) {
   function renderList() {
     const list = listOwn();
     $('own-note').textContent = list.length ? '' : 'Noch keine. Baue ein Training und speichere es unter den Blöcken.';
-    $('own-list').replaceChildren(...list.map((w) => {
-      const load = estimateLoad(w, ftp);
-      const details = [formatDuration(totalSeconds(w)), load && `${load.tss} TSS`].filter(Boolean).join(' · ');
-      return h('li', {},
-        h('button', { type: 'button', class: 'small variant', onclick: () => pick(w) }, h('strong', {}, w.name), h('span', {}, details)),
-        h('button', { type: 'button', class: 'small', 'aria-label': `„${w.name}“ löschen`, onclick: () => remove(w) }, 'Löschen'));
-    }));
+    $('own-list').replaceChildren(...list.map(row));
+  }
+
+  function row(w) {
+    const load = estimateLoad(w, ftp);
+    const details = [formatDuration(totalSeconds(w)), load && `${load.tss} TSS`].filter(Boolean).join(' · ');
+    const item = h('li', {},
+      h('button', { type: 'button', class: 'small variant', onclick: () => pick(w) }, h('strong', {}, w.name), h('span', {}, details)),
+      h('button', { type: 'button', class: 'small', 'aria-label': `„${w.name}“ umbenennen`, onclick: () => item.replaceWith(renameRow(w)) }, 'Umbenennen'),
+      h('button', { type: 'button', class: 'small', 'aria-label': `„${w.name}“ löschen`, onclick: () => remove(w) }, 'Löschen'));
+    return item;
+  }
+
+  // Zeile mit Eingabefeld wie im Planer. Eingabetaste speichert, Escape bricht ab.
+  function renameRow(w) {
+    const input = h('input', { type: 'text', value: w.name, maxlength: 80, autocomplete: 'off', 'aria-label': 'Neuer Name' });
+    const cancel = () => {
+      say('own-message', '');
+      const item = row(w);
+      form.parentElement.replaceWith(item);
+      item.querySelector('[aria-label$="umbenennen"]').focus();
+    };
+    const form = h('form', {
+      class: 'rename',
+      onsubmit: (e) => { e.preventDefault(); rename(w, input.value); },
+      onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); cancel(); } },
+    }, input, h('button', { type: 'submit', class: 'small' }, 'Speichern'), h('button', { type: 'button', class: 'small', onclick: cancel }, 'Abbrechen'));
+    queueMicrotask(() => { input.focus(); input.select(); });
+    return h('li', { class: 'renaming' }, form);
+  }
+
+  function rename({ id, name: old }, value) {
+    const name = value.trim();
+    if (name === old) { say('own-message', ''); renderList(); return; }
+    try {
+      renameOwn(id, name);
+    } catch (e) {
+      say('own-message', e.message, 'bad');
+      return;
+    }
+    // Der neue Name ist gespeichert und zählt deshalb nicht als offene Änderung.
+    const start = JSON.parse(before);
+    if (openedId === id && start.name === old) before = content({ ...start, name });
+    // Ist das Training gerade offen, bekommt es denselben Namen. Einen selbst geänderten Namen lassen wir stehen.
+    const opened = getWorkout();
+    if (opened.libraryId === id && opened.name.trim() === old) {
+      $('name').value = name;
+      $('name').dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    say('own-message', `„${old}“ heisst jetzt „${name}“.`, 'good');
+    renderList();
+    update();
+    onList();
   }
 
   function pick({ id, ...workout }) {
@@ -89,6 +136,7 @@ export function initEditor({ onDone, onList }) {
     // Vorlagen werden als Kopie geöffnet, eigene Trainings lassen sich direkt ändern.
     open({ id, ...workout }, riderFtp) {
       ftp = riderFtp;
+      openedId = id;
       say('library-message', '');
       say('own-message', '');
       setRide(ftp ? { ftp } : null);
