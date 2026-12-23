@@ -36,7 +36,7 @@ button:disabled, fieldset:disabled { opacity: .5; cursor: default; }
 .message:empty { display: none; }
 .good { color: var(--good); }
 .bad { color: var(--bad); }
-.values { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 0; }
+.values { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin: 0; }
 .values > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .values .big { grid-column: 1 / -1; }
 dt { color: var(--muted); font-size: .8rem; }

@@ -18,15 +18,24 @@
     <section>
       <h2 id="device">Trainer</h2>
       <p id="state" role="status"></p>
-      <p class="note">Lass diese Seite während der Fahrt offen und sichtbar, sonst kann die Steuerung stehen bleiben. Trenne vorher ROAM, Zwift und die Wahoo-App vom Trainer.</p>
+      <p class="note">Lass diese Seite während der Fahrt offen und sichtbar, sonst kann die Steuerung stehen bleiben. Verbinde den Trainer hier und nicht in den Windows-Einstellungen. Trenne vorher ROAM, Zwift und die Wahoo-App.</p>
       <button id="connect" type="button">Trainer verbinden</button>
       <button id="disconnect" class="secondary" type="button" hidden>Trennen</button>
       <p id="message" class="message" role="status"></p>
     </section>
 
     <section>
+      <h2 id="heart-device">Pulsgurt (freiwillig)</h2>
+      <p id="heart-state" role="status"></p>
+      <button id="heart-connect" class="secondary" type="button">Pulsgurt verbinden</button>
+      <button id="heart-disconnect" class="secondary" type="button" hidden>Trennen</button>
+      <p id="heart-message" class="message" role="status"></p>
+    </section>
+
+    <section>
       <dl class="values">
         <div class="big"><dt>Watt</dt><dd id="power">–</dd></div>
+        <div><dt>Puls (bpm)</dt><dd id="heart">–</dd></div>
         <div><dt>Trittfrequenz (U/min)</dt><dd id="cadence">–</dd></div>
         <div><dt>Tempo (km/h)</dt><dd id="speed">–</dd></div>
         <div><dt>Vorgabe</dt><dd id="target">keine</dd></div>

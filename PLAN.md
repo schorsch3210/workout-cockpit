@@ -5,7 +5,8 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
 ## Schritte
 
 - [ ] **1. Testseite:** Kickr verbinden, Watt und Trittfrequenz anzeigen, Watt vorgeben.
-  Gebaut und mit nachgestelltem Trainer geprüft. Test mit dem echten Kickr Core (1. Generation) offen.
+  Gebaut und mit nachgestelltem Trainer geprüft. Dazu freiwillig ein Pulsgurt als Anzeige.
+  Test mit dem echten Kickr Core (1. Generation) und dem Polar H10 offen.
 - [ ] **2. Trainingsansicht:** Start, Pause, aktueller Block, Restzeit, Soll- und Ist-Watt, nächster Block.
 - [ ] **3. Aufzeichnung:** Fahrt auf dem Gerät speichern, auch nach einem Abbruch.
 - [ ] **4. Export (freiwillig):** Datei für Strava, Garmin Connect oder Intervals.icu.

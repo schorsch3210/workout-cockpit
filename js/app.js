@@ -1,5 +1,6 @@
 // Oberfläche der Testseite.
 import { createTrainer } from './trainer.js';
+import { createHeart } from './heart.js';
 
 const $ = (id) => document.getElementById(id);
 const STATES = { getrennt: 'Nicht verbunden', verbindet: 'Verbinde …', verbunden: 'Verbunden', sucht: 'Verbindung weg, suche den Trainer …' };
@@ -7,6 +8,7 @@ const LIMIT = { min: 50, max: 400 }; // Grenzen der Testseite, zum Schutz vor Ti
 const lines = [];
 let state = 'getrennt';
 let lastData = 0;
+let lastHeart = 0;
 let screenLock = null;
 
 function log(text) {
@@ -57,6 +59,23 @@ function showData(data) {
   }
 }
 
+function showHeartState(next, text = '') {
+  $('heart-state').textContent = next === 'sucht' ? 'Verbindung weg, suche den Pulsgurt …' : STATES[next];
+  $('heart-state').className = next === 'verbunden' ? 'good' : next === 'sucht' ? 'bad' : '';
+  $('heart-connect').hidden = next !== 'getrennt';
+  $('heart-disconnect').hidden = next === 'getrennt' || next === 'verbindet';
+  if (next !== 'verbunden') $('heart').textContent = '–';
+  $('heart-message').textContent = text;
+}
+function showHeart({ bpm, contact }) {
+  lastHeart = Date.now();
+  const valid = bpm > 0 && contact !== false;
+  if (valid && !seen.heart) { seen.heart = true; log(`Erster Puls: ${bpm}`); }
+  $('heart').textContent = valid ? bpm : '–';
+  $('heart-message').textContent = valid ? '' : 'Kein Hautkontakt. Elektroden befeuchten und Gurt enger stellen.';
+}
+
+const heart = createHeart({ bluetooth: navigator.bluetooth, onData: showHeart, onState: showHeartState, log });
 const trainer = createTrainer({ bluetooth: navigator.bluetooth, onData: showData, onState: showState, log });
 
 async function run(action) {
@@ -89,6 +108,16 @@ $('connect').addEventListener('click', () => run(async () => {
   $('device').textContent = name || 'Trainer';
   message('Verbunden. Tritt locker los, dann erscheinen die Werte.', 'good');
 }));
+$('heart-connect').addEventListener('click', async () => {
+  $('heart-message').textContent = '';
+  try {
+    $('heart-device').textContent = (await heart.connect()) || 'Pulsgurt';
+  } catch (e) {
+    if (e.name !== 'NotFoundError') log(`Pulsgurt: ${e.name}: ${e.message}`);
+    $('heart-message').textContent = e.name === 'NotFoundError' ? 'Kein Gurt ausgewählt.' : e.message;
+  }
+});
+$('heart-disconnect').addEventListener('click', () => heart.disconnect());
 $('disconnect').addEventListener('click', () => run(async () => { await trainer.disconnect(); message('Getrennt.'); }));
 $('power-form').addEventListener('submit', (e) => { e.preventDefault(); run(send); });
 $('less').addEventListener('click', () => step(-10));
@@ -99,10 +128,15 @@ $('copy').addEventListener('click', () => run(async () => {
   message('Protokoll kopiert.', 'good');
 }));
 document.addEventListener('visibilitychange', keepScreenOn);
-setInterval(() => { if (Date.now() - lastData > 4000) clearValues(); }, 1000);
+setInterval(() => {
+  if (Date.now() - lastData > 4000) clearValues();
+  if (Date.now() - lastHeart > 6000) $('heart').textContent = '–';
+}, 1000);
 
 if (!navigator.bluetooth) {
   $('connect').disabled = true;
+  $('heart-connect').disabled = true;
   message('Dieser Browser kann kein Bluetooth. Bitte Chrome oder Edge am PC oder Chrome auf Android benutzen. Auf dem iPhone geht es nicht.', 'bad');
 }
 showState('getrennt');
+showHeartState('getrennt');

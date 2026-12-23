@@ -1,13 +1,6 @@
 // Verbindung zum Smarttrainer: verbinden, Messwerte melden, Watt vorgeben, nach Abbruch neu verbinden.
 import { FTMS, OP, command, hex, parseBikeData, parsePowerRange, parseResponse, supportsPowerTarget } from './ftms.js';
-
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function withTimeout(promise, ms, text) {
-  let timer;
-  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(text)), ms); });
-  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
-}
+import { pause, withTimeout } from './timing.js';
 
 // onState: 'getrennt' | 'verbindet' | 'verbunden' | 'sucht'
 export function createTrainer({ bluetooth, onData, onState, log, retryDelays = [1000, 2000, 3000, 5000, 5000, 5000], answerTimeout = 4000, connectTimeout = 15000 }) {

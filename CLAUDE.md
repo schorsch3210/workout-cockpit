@@ -13,8 +13,9 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 ## Technik
 
 - Reines HTML, CSS, JavaScript (ES-Module). Kein Framework, kein Build-Schritt, kein Server.
-- `js/ftms.js` (Bluetooth-Daten umrechnen, rein), `js/trainer.js` (Verbindung und Befehle), `js/app.js` (Oberfläche).
-- `tests/fake.js` stellt einen Trainer nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.
+- `js/ftms.js` (Bluetooth-Daten umrechnen, rein), `js/trainer.js` (Verbindung und Befehle), `js/heart.js` (Pulsgurt, nur Anzeige),
+  `js/timing.js` (Warten), `js/app.js` (Oberfläche).
+- `tests/fake.js` stellt Trainer und Pulsgurt nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.
 - Vorgaben nur in Watt (ERG-Modus). Puls ist höchstens eine Anzeige.
 - Beim Fahren muss die App offen und sichtbar sein, darauf in der App hinweisen.
 

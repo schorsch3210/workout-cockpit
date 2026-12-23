@@ -38,3 +38,27 @@ export function fakeTrainer({ power = true, refuse = [], silent = false } = {}) 
   };
   return { sent, device, data: (bytes) => chars[0x2ad2].notify(bytes), bluetooth: { requestDevice: async () => device } };
 }
+
+// Nachgestellter Pulsgurt.
+export function fakeHeart() {
+  const point = new EventTarget();
+  point.startNotifications = async () => point;
+  const device = new EventTarget();
+  device.name = 'Polar H10 TEST';
+  device.failures = 0;
+  device.gatt = {
+    connected: false,
+    async connect() {
+      if (device.failures-- > 0) throw new Error('nicht erreichbar');
+      this.connected = true;
+      return { getPrimaryService: async () => ({ getCharacteristic: async () => point }) };
+    },
+    disconnect() {
+      if (!this.connected) return;
+      this.connected = false;
+      device.dispatchEvent(new Event('gattserverdisconnected'));
+    },
+  };
+  const beat = (bytes) => { point.value = view(bytes); point.dispatchEvent(new Event('characteristicvaluechanged')); };
+  return { device, beat, bluetooth: { requestDevice: async () => device } };
+}
