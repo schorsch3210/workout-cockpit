@@ -1,26 +1,48 @@
-// Oberfläche der Testseite.
-import { createTrainer } from './trainer.js';
+// Oberfläche: Geräte verbinden, Training wählen, fahren.
 import { createHeart } from './heart.js';
+import { h } from './dom.js';
+import { describeCadence, formatDuration, segments } from './edit.js';
+import { estimateLoad, totalSeconds } from './model.js';
+import { drawProfile } from './profile.js';
+import { clock, createRide, describePart, rideParts } from './ride.js';
+import { GROUPS, loadFtp, saveFtp, validFtp } from './store.js';
+import { createTrainer } from './trainer.js';
 
 const $ = (id) => document.getElementById(id);
 const STATES = { getrennt: 'Nicht verbunden', verbindet: 'Verbinde …', verbunden: 'Verbunden', sucht: 'Verbindung weg, suche den Trainer …' };
-const LIMIT = { min: 50, max: 400 }; // Grenzen der Testseite, zum Schutz vor Tippfehlern
+const RIDE_STATES = {
+  waiting: 'Tritt los, dann läuft die Zeit.',
+  running: '',
+  paused: 'Pause',
+  lost: 'Trainer nicht verbunden. Die Zeit steht.',
+  done: 'Geschafft!',
+};
+const LIMIT = { min: 50, max: 400 }; // Grenzen für die Vorgabe von Hand, zum Schutz vor Tippfehlern
 const lines = [];
+const seen = {};
 let state = 'getrennt';
 let lastData = 0;
+let lastPedal = -Infinity;
+let recentPower = []; // Messwerte der letzten drei Sekunden, damit die Anzeige ruhiger ist
 let lastHeart = 0;
 let screenLock = null;
+let ftp = loadFtp();
+let ride = null;
+let sent = null;     // zuletzt an den Trainer geschickte Watt
+let sending = false;
+let retryAt = 0;
+
+// --- Meldungen --------------------------------------------------------------
 
 function log(text) {
   lines.push(`${new Date().toLocaleTimeString('de-CH')}  ${text}`);
-  if (lines.length > 300) lines.shift();
+  if (lines.length > 500) lines.shift();
   $('log').textContent = lines.join('\n');
 }
 function message(text, kind = '') {
   $('message').textContent = text;
   $('message').className = `message ${kind}`;
 }
-const showTarget = () => { $('target').textContent = trainer.target === null ? 'keine' : `${trainer.target} W`; };
 
 // Der Bildschirm soll während der Fahrt anbleiben.
 async function keepScreenOn() {
@@ -33,28 +55,35 @@ async function keepScreenOn() {
   }
 }
 
+// --- Trainer ----------------------------------------------------------------
+
 function showState(next, text) {
   state = next;
+  sent = null; // nach jeder Änderung die Vorgabe neu senden
   $('state').textContent = STATES[next];
   $('state').className = next === 'verbunden' ? 'good' : next === 'sucht' ? 'bad' : '';
   $('connect').hidden = next !== 'getrennt';
   $('disconnect').hidden = next === 'getrennt' || next === 'verbindet';
   $('control').disabled = next !== 'verbunden';
-  if (next === 'getrennt') screenLock?.release();
-  else keepScreenOn();
+  if (next !== 'getrennt') keepScreenOn();
+  else if (!ride) screenLock?.release();
   if (text) message(text, 'bad');
-  showTarget();
+  updateStart();
+  if (ride) tick();
 }
 
-const seen = {};
-function clearValues() {
-  for (const id of ['power', 'cadence', 'speed']) $(id).textContent = '–';
-}
 function showData(data) {
-  lastData = Date.now();
-  for (const [key, digits] of [['power', 0], ['cadence', 0], ['speed', 1]]) {
-    if (data[key] === undefined) continue;
-    $(key).textContent = data[key].toFixed(digits);
+  const now = Date.now();
+  lastData = now;
+  if (data.power > 0 || data.cadence > 0) lastPedal = now;
+  if (data.power !== undefined) {
+    recentPower = [...recentPower.filter((p) => now - p.at < 3000), { at: now, watts: data.power }];
+    const mean = Math.round(recentPower.reduce((n, p) => n + p.watts, 0) / recentPower.length);
+    $('power').textContent = mean;
+    $('test-power').textContent = `${mean} W`;
+  }
+  if (data.cadence !== undefined) $('cadence').textContent = Math.round(data.cadence);
+  for (const key of Object.keys(data)) {
     if (!seen[key]) { seen[key] = true; log(`Erster Messwert ${key}: ${data[key]}`); }
   }
 }
@@ -66,15 +95,19 @@ function showHeartState(next, text = '') {
   $('heart-state').className = next === 'verbunden' ? 'good' : next === 'sucht' ? 'bad' : '';
   $('heart-connect').hidden = next !== 'getrennt';
   $('heart-disconnect').hidden = next === 'getrennt' || next === 'verbindet';
-  if (next !== 'verbunden') $('heart').textContent = '–';
+  if (next !== 'verbunden') showBpm('–');
   $('heart-message').textContent = text || (heartSilent ? SILENT : ''); // bleibt stehen, bis Werte kommen
+}
+function showBpm(text) {
+  $('heart').textContent = text;
+  $('heart-now').textContent = text === '–' ? '' : `${text} bpm`;
 }
 function showHeart({ bpm, contact }) {
   lastHeart = Date.now();
   heartSilent = false;
   const valid = bpm > 0 && contact !== false;
   if (valid && !seen.heart) { seen.heart = true; log(`Erster Puls: ${bpm}`); }
-  $('heart').textContent = valid ? bpm : '–';
+  showBpm(valid ? bpm : '–');
   $('heart-message').textContent = valid ? '' : 'Kein Hautkontakt. Elektroden befeuchten und Gurt enger stellen.';
 }
 
@@ -88,29 +121,133 @@ async function run(action) {
     if (e.name === 'NotFoundError') return message('Kein Gerät ausgewählt.');
     log(`Fehler: ${e.name}: ${e.message}`);
     message(e.message, 'bad');
+  }
+}
+const connect = () => run(async () => {
+  message('');
+  $('device').textContent = (await trainer.connect()) || 'Trainer';
+  message('Verbunden.', 'good');
+});
+
+// --- Training wählen --------------------------------------------------------
+
+const all = GROUPS.flatMap((g) => g.workouts);
+$('workout').append(...GROUPS.map((g) => h('optgroup', { label: g.name },
+  ...g.workouts.map((w) => h('option', { value: all.indexOf(w) }, w.name)))));
+const chosen = () => all[Number($('workout').value)];
+
+function draw(id, workout) {
+  const width = Math.floor($(id).clientWidth);
+  if (!width) return;
+  const rider = { ftp };
+  $(id).replaceChildren(drawProfile(segments(workout, rider), { width, target: 'POWER', reference: ftp ? `${ftp} W` : undefined, onHover() {}, onSelect() {} }));
+}
+function updateStart() {
+  const why = !ftp ? 'Trage zuerst deinen FTP ein.' : state !== 'verbunden' ? 'Verbinde zuerst den Trainer.' : '';
+  $('start').disabled = Boolean(why);
+  $('start-hint').textContent = why;
+}
+function showWorkout() {
+  const workout = chosen();
+  const load = estimateLoad(workout, ftp);
+  $('facts').textContent = `${formatDuration(totalSeconds(workout))} · Belastung ${load.tss} TSS · Intensität ${load.intensity} %`;
+  draw('preview', workout);
+  updateStart();
+}
+
+// --- Fahren -----------------------------------------------------------------
+
+function showRide() {
+  const now = ride.snapshot();
+  const { part, next } = now;
+  const done = now.state === 'done';
+  const percent = Math.round(now.factor * 100);
+  $('ride-state').textContent = now.state === 'lost' && state === 'sucht' ? STATES.sucht : RIDE_STATES[now.state];
+  $('ride-state').className = `ride-state ${now.state === 'lost' ? 'bad' : 'good'}`;
+  $('part').textContent = done ? 'Training beendet' : part.round ? `${part.label} · ${part.round}` : part.label;
+  $('part').className = `part zone-${part.zone}`;
+  $('part-left').textContent = clock(done ? 0 : now.partLeft);
+  $('goal').textContent = done ? '–' : now.goal;
+  $('goal-label').textContent = `Soll-Watt (Zone ${part.zone})`;
+  $('cadence-label').textContent = part.cadence && !done ? `Trittfrequenz (Ziel ${describeCadence(part)})` : 'Trittfrequenz (U/min)';
+  $('next').textContent = done ? '' : next ? `Danach: ${describePart(next, now.factor)}` : 'Danach: fertig';
+  $('total').textContent = `${clock(Math.floor(now.elapsed))} von ${clock(now.total)} · noch ${clock(now.left)}`;
+  $('progress').style.width = `${(now.elapsed / now.total) * 100}%`;
+  $('factor').textContent = `${percent} %`;
+  $('pause').textContent = ride.paused ? 'Weiter' : 'Pause';
+  $('ride-buttons').hidden = done;
+  $('reconnect').hidden = state !== 'getrennt' || done;
+  $('finish').textContent = done ? 'Zurück zur Auswahl' : finishAsked() ? 'Wirklich beenden?' : 'Beenden';
+}
+
+// Schickt die Watt nur, wenn sie sich geändert haben, und nie zwei Befehle gleichzeitig.
+async function sendGoal(watts) {
+  if (sending || state !== 'verbunden' || watts === sent || Date.now() < retryAt) return;
+  sending = true;
+  sent = watts;
+  try {
+    if (watts === null) await trainer.release();
+    else await trainer.setPower(watts);
+  } catch (e) {
+    log(`Vorgabe ${watts} W: ${e.message}`);
+    sent = undefined; // gleich noch einmal versuchen
+    retryAt = Date.now() + 2000;
   } finally {
-    showTarget();
+    sending = false;
   }
 }
 
-async function send() {
-  const watts = Number($('watts').value);
-  if (!(watts >= LIMIT.min && watts <= LIMIT.max)) throw new Error(`Bitte ${LIMIT.min} bis ${LIMIT.max} Watt eingeben.`);
-  const set = await trainer.setPower(watts);
-  message(`Der Trainer hat ${set} W angenommen. Tritt weiter, die Watt sollten in ein paar Sekunden passen.`, 'good');
-}
-function step(by) {
-  const now = Number($('watts').value) || 100;
-  $('watts').value = Math.min(LIMIT.max, Math.max(LIMIT.min, now + by));
-  if (trainer.target !== null) run(send);
+function tick() {
+  const now = Date.now();
+  if (now - lastData > 4000) {
+    for (const id of ['power', 'cadence']) $(id).textContent = '–';
+    $('test-power').textContent = '–';
+  }
+  if (now - lastHeart > 6000) showBpm('–');
+  if (!ride) return;
+  const before = ride.snapshot().state;
+  const { state: rideState, command } = ride.update({ now, lastPedal, connected: state === 'verbunden' });
+  if (rideState !== before) log(`Training: ${RIDE_STATES[rideState] || 'läuft'}`);
+  sendGoal(command);
+  showRide();
 }
 
-$('connect').addEventListener('click', () => run(async () => {
+let askedAt = 0;
+const finishAsked = () => Date.now() - askedAt < 4000;
+
+function setView(view) {
+  document.body.dataset.view = view;
+  window.scrollTo(0, 0);
+}
+function start() {
+  const workout = chosen();
+  ride = createRide(rideParts(workout, ftp));
+  sent = undefined;
+  askedAt = 0;
+  lastPedal = -Infinity; // erst mit dem nächsten Tritt geht es los
   message('');
-  const name = await trainer.connect();
-  $('device').textContent = name || 'Trainer';
-  message('Verbunden. Tritt locker los, dann erscheinen die Werte.', 'good');
-}));
+  log(`Start: ${workout.name}, FTP ${ftp} W`);
+  $('ride-name').textContent = workout.name;
+  setView('ride');
+  draw('ride-profile', workout);
+  tick();
+}
+async function finish() {
+  if (ride.snapshot().state !== 'done' && !finishAsked()) { askedAt = Date.now(); showRide(); return; }
+  ride = null;
+  askedAt = 0;
+  setView('setup');
+  showWorkout();
+  if (state === 'getrennt') screenLock?.release();
+  else await run(() => trainer.release());
+  sent = null;
+}
+
+// --- Knöpfe -----------------------------------------------------------------
+
+$('connect').addEventListener('click', connect);
+$('reconnect').addEventListener('click', connect);
+$('disconnect').addEventListener('click', () => run(async () => { await trainer.disconnect(); message('Getrennt.'); }));
 $('heart-connect').addEventListener('click', async () => {
   heartSilent = false;
   $('heart-message').textContent = '';
@@ -122,20 +259,40 @@ $('heart-connect').addEventListener('click', async () => {
   }
 });
 $('heart-disconnect').addEventListener('click', () => { heartSilent = false; heart.disconnect(); });
-$('disconnect').addEventListener('click', () => run(async () => { await trainer.disconnect(); message('Getrennt.'); }));
-$('power-form').addEventListener('submit', (e) => { e.preventDefault(); run(send); });
-$('less').addEventListener('click', () => step(-10));
-$('more').addEventListener('click', () => step(10));
+
+$('ftp').value = ftp ?? '';
+$('ftp').addEventListener('input', () => {
+  const value = Number($('ftp').value);
+  ftp = validFtp(value) ? value : null;
+  if (ftp) saveFtp(ftp);
+  $('ftp-message').textContent = ftp || !$('ftp').value ? '' : 'Bitte eine ganze Zahl zwischen 50 und 600 eingeben.';
+  showWorkout();
+});
+$('workout').addEventListener('change', showWorkout);
+$('start').addEventListener('click', start);
+$('pause').addEventListener('click', () => { ride.setPaused(!ride.paused); tick(); });
+$('skip').addEventListener('click', () => { ride.skip(); tick(); });
+$('easier').addEventListener('click', () => { ride.changeFactor(-0.05); tick(); });
+$('harder').addEventListener('click', () => { ride.changeFactor(0.05); tick(); });
+$('finish').addEventListener('click', finish);
+
+$('power-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  run(async () => {
+    const watts = Number($('watts').value);
+    if (!(watts >= LIMIT.min && watts <= LIMIT.max)) throw new Error(`Bitte ${LIMIT.min} bis ${LIMIT.max} Watt eingeben.`);
+    message(`Der Trainer hat ${await trainer.setPower(watts)} W angenommen.`, 'good');
+  });
+});
 $('release').addEventListener('click', () => run(async () => { await trainer.release(); message('Vorgabe beendet.'); }));
 $('copy').addEventListener('click', () => run(async () => {
   await navigator.clipboard.writeText(lines.join('\n'));
   message('Protokoll kopiert.', 'good');
 }));
+
 document.addEventListener('visibilitychange', keepScreenOn);
-setInterval(() => {
-  if (Date.now() - lastData > 4000) clearValues();
-  if (Date.now() - lastHeart > 6000) $('heart').textContent = '–';
-}, 1000);
+window.addEventListener('resize', () => draw(ride ? 'ride-profile' : 'preview', chosen()));
+window.addEventListener('beforeunload', (e) => { if (ride && ride.snapshot().state !== 'done') e.preventDefault(); });
 
 if (!navigator.bluetooth) {
   $('connect').disabled = true;
@@ -144,3 +301,5 @@ if (!navigator.bluetooth) {
 }
 showState('getrennt');
 showHeartState('getrennt');
+showWorkout();
+new Worker('js/ticker.js').addEventListener('message', tick);

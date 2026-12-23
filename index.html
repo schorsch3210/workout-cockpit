@@ -3,58 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>Workout-Cockpit: Testseite</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Workout-Cockpit: Radtrainings auf dem Smarttrainer fahren</title>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/app.js"></script>
 </head>
-<body>
-  <main>
+<body data-view="setup">
+  <main class="setup">
     <header>
       <h1>Workout-Cockpit</h1>
-      <p>Radtrainings direkt auf dem Smarttrainer fahren · Testseite</p>
+      <p>Radtrainings direkt auf dem Smarttrainer fahren</p>
     </header>
 
     <section>
       <h2 id="device">Trainer</h2>
-      <p id="state" role="status"></p>
-      <p class="note">Lass diese Seite während der Fahrt offen und sichtbar, sonst kann die Steuerung stehen bleiben. Verbinde den Trainer hier und nicht in den Windows-Einstellungen. Trenne vorher ROAM, Zwift und die Wahoo-App.</p>
+      <p><span id="state" role="status"></span> <span id="test-power" class="note"></span></p>
       <button id="connect" type="button">Trainer verbinden</button>
       <button id="disconnect" class="secondary" type="button" hidden>Trennen</button>
       <p id="message" class="message" role="status"></p>
+      <p class="note hint">Verbinde den Trainer hier und nicht in den Windows-Einstellungen. Trenne vorher ROAM, Zwift und die Wahoo-App.</p>
+    </section>
+
+    <section>
+      <h2>Training</h2>
+      <div class="fields">
+        <label>Dein FTP (Watt)
+          <input id="ftp" type="number" inputmode="numeric" min="50" max="600" step="1" autocomplete="off">
+        </label>
+        <label>Training
+          <select id="workout" autocomplete="off"></select>
+        </label>
+      </div>
+      <p id="ftp-message" class="message bad" role="status"></p>
+      <p id="facts" class="facts"></p>
+      <div id="preview" class="profile"></div>
+      <button id="start" type="button">Training starten</button>
+      <p id="start-hint" class="message note"></p>
+      <p class="note hint">Lass das Cockpit während der Fahrt offen und sichtbar, sonst kann die Steuerung stehen bleiben.</p>
     </section>
 
     <section>
       <h2 id="heart-device">Pulsgurt (freiwillig)</h2>
-      <p id="heart-state" role="status"></p>
+      <p><span id="heart-state" role="status"></span> <span id="heart-now" class="note"></span></p>
       <button id="heart-connect" class="secondary" type="button">Pulsgurt verbinden</button>
       <button id="heart-disconnect" class="secondary" type="button" hidden>Trennen</button>
       <p id="heart-message" class="message" role="status"></p>
     </section>
 
     <section>
-      <dl class="values">
-        <div class="big"><dt>Watt</dt><dd id="power">–</dd></div>
-        <div><dt>Puls (bpm)</dt><dd id="heart">–</dd></div>
-        <div><dt>Trittfrequenz (U/min)</dt><dd id="cadence">–</dd></div>
-        <div><dt>Tempo (km/h)</dt><dd id="speed">–</dd></div>
-        <div><dt>Vorgabe</dt><dd id="target">keine</dd></div>
-      </dl>
-    </section>
-
-    <section>
-      <form id="power-form">
-        <fieldset id="control">
-          <legend>Watt vorgeben</legend>
-          <div class="row">
-            <button id="less" class="secondary" type="button" aria-label="10 Watt weniger">−10</button>
+      <details>
+        <summary>Watt von Hand vorgeben</summary>
+        <form id="power-form">
+          <fieldset id="control">
             <input id="watts" type="number" inputmode="numeric" min="50" max="400" step="1" value="100" aria-label="Watt" required>
-            <button id="more" class="secondary" type="button" aria-label="10 Watt mehr">+10</button>
-          </div>
-          <button type="submit">Vorgeben</button>
-          <button id="release" class="secondary" type="button">Vorgabe beenden</button>
-        </fieldset>
-      </form>
+            <button class="secondary" type="submit">Vorgeben</button>
+            <button id="release" class="secondary" type="button">Vorgabe beenden</button>
+          </fieldset>
+        </form>
+      </details>
     </section>
 
     <section>
@@ -64,6 +70,42 @@
         <pre id="log"></pre>
       </details>
     </section>
+  </main>
+
+  <main class="ride">
+    <p id="ride-name" class="ride-name"></p>
+    <section>
+      <p id="part" class="part"></p>
+      <p id="part-left" class="part-left" aria-label="Restzeit im Block"></p>
+      <p id="ride-state" class="ride-state" role="status"></p>
+      <button id="reconnect" type="button" hidden>Trainer verbinden</button>
+      <dl class="values">
+        <div class="main"><dt>Watt</dt><dd id="power">–</dd></div>
+        <div class="main"><dt id="goal-label">Soll-Watt</dt><dd id="goal">–</dd></div>
+        <div><dt id="cadence-label">Trittfrequenz (U/min)</dt><dd id="cadence">–</dd></div>
+        <div><dt>Puls (bpm)</dt><dd id="heart">–</dd></div>
+      </dl>
+    </section>
+    <section>
+      <div class="track">
+        <div id="ride-profile" class="profile"></div>
+        <div id="progress"></div>
+      </div>
+      <p id="total" class="total"></p>
+      <p id="next"></p>
+    </section>
+    <div id="ride-buttons">
+      <div class="row">
+        <button id="pause" type="button">Pause</button>
+        <button id="skip" class="secondary" type="button" aria-label="Block überspringen">Überspringen</button>
+      </div>
+      <div class="row three">
+        <button id="easier" class="secondary" type="button" aria-label="5 Prozent leichter">−5 %</button>
+        <p class="factor"><span id="factor">100 %</span><small>Intensität</small></p>
+        <button id="harder" class="secondary" type="button" aria-label="5 Prozent härter">+5 %</button>
+      </div>
+    </div>
+    <button id="finish" class="secondary" type="button">Beenden</button>
   </main>
 </body>
 </html>

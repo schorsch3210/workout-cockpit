@@ -36,17 +36,69 @@ button:disabled, fieldset:disabled { opacity: .5; cursor: default; }
 .message:empty { display: none; }
 .good { color: var(--good); }
 .bad { color: var(--bad); }
-.values { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin: 0; }
-.values > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.values .big { grid-column: 1 / -1; }
-dt { color: var(--muted); font-size: .8rem; }
-dd { margin: 0; font-size: 1.8rem; font-weight: 300; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.big dd { font-size: 5.5rem; line-height: 1; }
 fieldset { display: grid; gap: .7rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { padding: 0; margin-bottom: .6rem; font-weight: 600; }
-.row { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: .6rem; }
-input { width: 100%; min-width: 0; padding: .4rem; font: inherit; font-size: 1.4rem; text-align: center; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: .9rem; }
+input, select { width: 100%; min-width: 0; padding: .4rem; font: inherit; font-size: 1.4rem; text-align: center; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: .9rem; }
 summary { cursor: pointer; font-weight: 600; }
 details button { margin-top: .8rem; }
 pre { max-height: 18rem; overflow: auto; margin: .8rem 0 0; font-size: .8rem; white-space: pre-wrap; }
 @media (prefers-reduced-transparency: reduce) { :root { --glass: light-dark(#f3f7fb, #1b212c); } }
+form { margin-top: .8rem; }
+option, optgroup { color: #14202b; background: #fff; }
+.hint { margin: .8rem 0 0; }
+.fields { display: grid; grid-template-columns: 1fr 2fr; gap: .8rem; margin-top: .6rem; }
+.fields label { display: grid; gap: .3rem; align-content: end; font-size: .9rem; }
+.fields input, .fields select { min-height: 3rem; font-size: 1.05rem; text-align: left; padding: .4rem .7rem; }
+.facts { margin: .9rem 0 .4rem; }
+.profile { min-height: 190px; overflow: hidden; margin-bottom: .6rem; }
+.profile svg { display: block; }
+
+/* Ansichten */
+[data-view=setup] .ride, [data-view=ride] .setup { display: none; }
+.ride section { padding: 1rem 1.15rem; }
+.ride-name { margin: 0 .4rem .6rem; font-weight: 600; }
+.part { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.15rem; font-weight: 500; }
+.part::before { content: ""; flex: none; width: .9rem; height: .9rem; border-radius: 50%; background: var(--zone); }
+.part-left { margin: 0; font-size: 5rem; font-weight: 300; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ride-state { min-height: 1.5em; margin: 0 0 .4rem; font-weight: 600; }
+#reconnect { margin-bottom: .8rem; }
+.values { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 0; }
+.values > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+dt { color: var(--muted); font-size: .8rem; }
+dd { margin: 0; font-size: 2rem; font-weight: 300; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.main dd { font-size: 3.4rem; }
+.track { position: relative; }
+#progress { position: absolute; inset: 0 auto 0 0; width: 0; pointer-events: none; background: light-dark(#ffffff80, #0000006b); border-right: 2px solid var(--text); }
+.total { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+#next { margin: 0; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: .6rem; }
+.row.three { grid-template-columns: 1fr 1fr 1fr; align-items: center; }
+.ride > div button.secondary, #finish { background: var(--glass); }
+.factor { display: grid; margin: 0; text-align: center; font-weight: 600; line-height: 1.2; }
+.factor small { font-weight: 400; }
+
+/* Trainingsprofil */
+.bar { fill: var(--zone); rx: 3px; }
+.bar.range { opacity: .5; }
+.hit { fill: transparent; }
+.axis { stroke: none; }
+.reference { stroke: var(--text); opacity: .8; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.tick, .reference-label { fill: var(--muted); font-size: 12px; }
+.reference-label { fill: var(--text); }
+/* Zonenfarben von Intervals.icu. Zone 6 und 7 sind im Dunkelmodus aufgehellt, damit man sie sieht. */
+:root {
+  --z1: light-dark(#009e80, #009e80);
+  --z2: light-dark(#009e00, #009e00);
+  --z3: light-dark(#ffcb0e, #ffcb0e);
+  --z4: light-dark(#ff7f0e, #ff7f0e);
+  --z5: light-dark(#dd0447, #dd0447);
+  --z6: light-dark(#6633cc, #8a63e6);
+  --z7: light-dark(#504861, #8b809e);
+}
+.zone-1 { --zone: var(--z1); }
+.zone-2 { --zone: var(--z2); }
+.zone-3 { --zone: var(--z3); }
+.zone-4 { --zone: var(--z4); }
+.zone-5 { --zone: var(--z5); }
+.zone-6 { --zone: var(--z6); }
+.zone-7 { --zone: var(--z7); }
