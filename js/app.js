@@ -8,7 +8,7 @@ import { drawProfile } from './profile.js';
 import { createRecording } from './record.js';
 import { clock, createRide, describePart, describeWatts, rideParts } from './ride.js';
 import { initRides } from './rides-ui.js';
-import { initShell } from './shell.js';
+import { initShell, showTab } from './shell.js';
 import { GROUPS, loadFtp, saveFtp, validFtp } from './store.js';
 import { createTrainer } from './trainer.js';
 
@@ -294,7 +294,7 @@ async function finish() {
   sent = null;
 }
 
-const rides = initRides({ setView, onBack: showWorkout, log });
+const rides = initRides({ setView, onBack: showWorkout, onLogin: () => showTab('more'), log });
 window.addEventListener('pagehide', () => recording?.flush());
 document.addEventListener('visibilitychange', () => { if (document.hidden) recording?.flush(); });
 

@@ -19,6 +19,10 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
   FIT-Datei mit dem Garmin-SDK geprüft, echtes Senden steht aus.
   Kein direktes Senden an Garmin (Zugang nur für Firmen), Wahoo oder Suunto (bräuchte Anmeldung über einen eigenen Server oder Partnerzugang).
 - [ ] **Später:** abgebrochenes Training an derselben Stelle fortsetzen.
+- [ ] **Später: App bei Intervals.icu registrieren** (https://intervals.icu/oauth/apply), als „public client“ mit der Rücksprungadresse
+  https://schorsch3210.github.io/workout-cockpit/ . Dann Client-ID eintragen und die Anmeldung echt testen.
+- [ ] **iPhone und iPad:** Dort fehlt Web Bluetooth. Prüfen, ob die Browser „Bluefy“ oder „WebBLE“ genügen, sonst echte App.
+- [ ] **FTP unbekannt:** Hilfe für Leute, die ihren FTP nicht kennen.
 - [ ] **Später: Pulsgurt.** Polar H10 mit Firmware 4.3.2 und ausgeschaltetem sicheren Modus noch einmal testen.
 - [ ] **5. Trainings aus dem Workout-Planer übernehmen.**
 
@@ -31,7 +35,7 @@ Schritt 2 erst beginnen, wenn die Testseite am echten Kickr zuverlässig läuft.
 - Nur Watt-Trainings. Dazu eventuell der ungefähre Pulsbereich als Orientierung, nicht bei kurzen Blöcken.
 - Design und Ansicht wie im Workout-Planer wählbar, Standard ist Glas und dunkel (Wunsch des Nutzers). Bereiche am Handy: Training, Fahrten, Mehr.
 - Automatisches Senden an Intervals.icu ist wählbar und zuerst aus, weil ein Radcomputer dieselbe Fahrt aufzeichnen könnte.
-- Intervals.icu läuft über den API-Schlüssel. Eine Anmeldung (OAuth mit PKCE als „public client“) ginge ohne eigenen Server,
-  dafür muss der Nutzer die App bei Intervals.icu anmelden und freigeben lassen.
+- Intervals.icu „entweder oder“: Anmeldung (OAuth mit PKCE als „public client“, ohne eigenen Server) oder API-Schlüssel. Ohne Konto geht alles ausser dem Senden.
+  Der Anmeldeknopf ist gebaut, aber verborgen, bis `CLIENT_ID` in `js/login.js` eingetragen ist.
 - Hinweis in der App: während der Fahrt offen lassen.
 - Echte App für Android oder iPhone erst später, falls genug Interesse da ist.

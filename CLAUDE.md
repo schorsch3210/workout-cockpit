@@ -19,9 +19,9 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 - `js/ftms.js` (Bluetooth-Daten umrechnen, rein), `js/trainer.js` (Verbindung und Befehle), `js/heart.js` (Pulsgurt, nur Anzeige),
   `js/timing.js` (Warten), `js/ride.js` (Ablauf des Trainings, rein), `js/ticker.js` (Taktgeber),
   `js/store.js` (FTP, Trainingsauswahl), `js/app.js` (Oberfläche),
-  `js/record.js` (Aufzeichnung, rein), `js/db.js` (Speicher im Browser), `js/fit.js` (FIT-Datei, rein), `js/intervals.js` (Senden an Intervals.icu),
+  `js/record.js` (Aufzeichnung, rein), `js/db.js` (Speicher im Browser), `js/fit.js` (FIT-Datei, rein), `js/intervals.js` (Senden an Intervals.icu), `js/login.js` (Anmeldung dort),
   `js/rides-ui.js` (Liste, Zusammenfassung, Export), `js/theme.js` (Design und Ansicht, Standard Glas und dunkel).
-- Der Intervals.icu-Schlüssel liegt nur im `localStorage`, nie in Code, Commits, Protokoll oder Adressen.
+- Der Zugang zu Intervals.icu (Anmeldung oder Schlüssel) liegt nur im `localStorage`, nie in Code, Commits, Protokoll oder Adressen.
 - `js/model.js`, `edit.js`, `templates.js`, `profile.js` und `dom.js` stammen unverändert aus dem Workout-Planer,
   damit beide dieselben Trainings verstehen. Dort zuerst ändern, dann kopieren.
 - `tests/fake.js` stellt Trainer und Pulsgurt nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.

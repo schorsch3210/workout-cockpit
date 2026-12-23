@@ -2,7 +2,9 @@
 const buttons = [...document.querySelectorAll('#tabs button')];
 const positions = {}; // jeder Bereich merkt sich, wie weit gescrollt war
 
-function showTab(name, onShow) {
+let onShow = () => {};
+
+export function showTab(name) {
   const before = document.body.dataset.tab;
   positions[before] = window.scrollY;
   document.body.dataset.tab = name;
@@ -14,8 +16,9 @@ function showTab(name, onShow) {
   window.scrollTo(0, before === name ? 0 : positions[name] ?? 0);
 }
 
-export function initShell({ onShow }) {
-  for (const b of buttons) b.addEventListener('click', () => showTab(b.dataset.tab, onShow));
+export function initShell(options) {
+  ({ onShow } = options);
+  for (const b of buttons) b.addEventListener('click', () => showTab(b.dataset.tab));
 
   // Chrome und Edge melden, wenn die App installiert werden kann.
   const install = document.getElementById('install');

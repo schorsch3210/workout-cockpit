@@ -81,6 +81,8 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .stack { display: grid; gap: .7rem; }
 .stack p { margin: 0; }
 
+#login { margin-bottom: .8rem; }
+
 /* --- Trainingsprofil --- */
 .bar { fill: var(--zone); }
 .bar.range { opacity: .5; }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src https://intervals.icu; base-uri 'none'; form-action 'none'">
   <title>Workout-Cockpit: Radtrainings auf dem Smarttrainer fahren</title>
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#141a26">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -87,8 +88,13 @@
     <section data-area="more">
       <h2>Mit Intervals.icu verbinden</h2>
       <p id="key-state" class="good" role="status" hidden>Verbunden</p>
+      <div id="access-choice">
+      <p>Freiwillig: Du kannst ohne Konto fahren, deine Fahrten bleiben dann nur auf diesem Gerät. Mit Intervals.icu kannst du sie auch dorthin senden.</p>
+      <button id="login" type="button" hidden>Mit Intervals.icu anmelden</button>
+      <details id="key-details">
+      <summary>Mit API-Schlüssel verbinden</summary>
       <form id="key-form">
-        <p>Damit kannst du Fahrten an Intervals.icu senden. Den Schlüssel findest du in Intervals.icu in den Einstellungen,
+        <p>Den Schlüssel findest du in Intervals.icu in den Einstellungen,
           fast ganz unten bei den Entwicklereinstellungen als „API-Schlüssel“.
           <a href="https://intervals.icu/settings" target="_blank" rel="noopener noreferrer">Einstellungen öffnen</a></p>
         <label for="key">API-Schlüssel</label>
@@ -96,6 +102,8 @@
         <button type="submit">Verbinden</button>
         <p class="note">Der Schlüssel wird nur in diesem Browser gespeichert und nur an Intervals.icu gesendet.</p>
       </form>
+      </details>
+      </div>
       <div id="key-options" hidden>
         <label class="check"><input id="auto-send" type="checkbox" autocomplete="off"> Fahrten ab 1 Minute nach dem Beenden automatisch senden</label>
         <p class="note">Lass das aus, wenn dein Radcomputer dieselbe Fahrt aufzeichnet, sonst steht sie doppelt in Intervals.icu.</p>

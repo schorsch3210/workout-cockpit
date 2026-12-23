@@ -2,7 +2,8 @@
 import { deleteRide, getRide, listRides, readPoints, updateRide } from './db.js';
 import { h } from './dom.js';
 import { encodeFit } from './fit.js';
-import { checkKey, loadAuto, loadKey, removeKey, saveAuto, saveKey, uploadRide } from './intervals.js';
+import { checkKey, loadAccess, loadAuto, removeAccess, saveAccess, saveAuto, uploadRide } from './intervals.js';
+import { CLIENT_ID, beginLogin, finishLogin } from './login.js';
 import { clock } from './ride.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +18,7 @@ function fileName(id) {
   return `cockpit-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.fit`;
 }
 
-export function initRides({ setView, onBack, log }) {
+export function initRides({ setView, onBack, onLogin, log }) {
   let ride = null;
   let deleteAsked = 0;
   let sending = false;
@@ -42,10 +43,10 @@ export function initRides({ setView, onBack, log }) {
   }
 
   function showSend() {
-    const key = loadKey();
-    $('send').disabled = sending || !key || Boolean(ride.intervalsId);
+    const access = loadAccess();
+    $('send').disabled = sending || !access || Boolean(ride.intervalsId);
     $('send').textContent = sending ? 'Sende …' : ride.intervalsId ? 'Ist in Intervals.icu' : 'An Intervals.icu senden';
-    $('send-hint').hidden = Boolean(key) || Boolean(ride.intervalsId);
+    $('send-hint').hidden = Boolean(access) || Boolean(ride.intervalsId);
   }
 
   async function open(id) {
@@ -95,7 +96,7 @@ export function initRides({ setView, onBack, log }) {
     sending = true;
     showSend();
     try {
-      sent.intervalsId = (await uploadRide(loadKey(), { name: sent.name, bytes: await makeFile(sent), fileName: fileName(sent.id) })) ?? 'ja';
+      sent.intervalsId = (await uploadRide(loadAccess(), { name: sent.name, bytes: await makeFile(sent), fileName: fileName(sent.id) })) ?? 'ja';
       await updateRide(sent);
       if (ride === sent) say('sum-message', 'Die Fahrt ist in Intervals.icu.', 'good');
     } finally {
@@ -115,26 +116,52 @@ export function initRides({ setView, onBack, log }) {
     await back();
   }));
 
-  // --- Schlüssel ---
+  // --- Verbindung zu Intervals.icu: Anmeldung oder Schlüssel ---
 
-  function showKey() {
-    const key = loadKey();
-    $('key-form').hidden = Boolean(key);
-    $('key-options').hidden = !key;
-    $('key-state').hidden = !key;
+  function showAccess() {
+    const access = loadAccess();
+    $('access-choice').hidden = Boolean(access);
+    $('key-options').hidden = !access;
+    $('key-state').hidden = !access;
+    $('key-state').textContent = access?.name ? `Angemeldet als ${access.name}` : 'Verbunden';
+    $('key-remove').textContent = access?.token ? 'Abmelden' : 'Schlüssel entfernen';
     $('auto-send').checked = loadAuto();
   }
   async function useKey(key) {
     say('key-message', 'Prüfe den Schlüssel …');
     try {
       await checkKey(key);
-      saveKey(key);
+      saveAccess({ key });
       $('key').value = '';
       say('key-message', '');
     } catch (e) {
       say('key-message', e.message, 'bad');
     }
-    showKey();
+    showAccess();
+  }
+  const here = location.origin + location.pathname;
+  $('login').addEventListener('click', async () => {
+    try {
+      location.assign(await beginLogin({ returnTo: here }));
+    } catch (e) {
+      say('key-message', e.message, 'bad');
+    }
+  });
+  // Rückkehr von der Anmeldeseite
+  async function returnFromLogin() {
+    const { search } = location;
+    if (!CLIENT_ID || !search) return;
+    history.replaceState(null, '', here); // der einmalige Code soll nicht in der Adresse stehen bleiben
+    try {
+      const login = await finishLogin({ search });
+      if (!login) return;
+      saveAccess(login);
+      say('key-message', 'Die Anmeldung hat geklappt.', 'good');
+    } catch (e) {
+      say('key-message', e.message, 'bad');
+    }
+    showAccess();
+    onLogin();
   }
   $('key-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -142,12 +169,16 @@ export function initRides({ setView, onBack, log }) {
     if (key) useKey(key);
   });
   $('auto-send').addEventListener('change', () => saveAuto($('auto-send').checked));
-  $('key-remove').addEventListener('click', () => { removeKey(); say('key-message', ''); showKey(); });
+  $('key-remove').addEventListener('click', () => { removeAccess(); say('key-message', ''); showAccess(); });
 
-  showKey();
+  // Ohne Registrierung der App gibt es nur den Schlüssel, dann ist er gleich zu sehen.
+  $('login').hidden = !CLIENT_ID;
+  $('key-details').open = !CLIENT_ID;
+  showAccess();
+  returnFromLogin();
   refresh();
   return {
     open,
-    autoSend() { if (ride && loadKey() && loadAuto() && ride.seconds >= AUTO_MIN) send(); },
+    autoSend() { if (ride && loadAccess() && loadAuto() && ride.seconds >= AUTO_MIN) send(); },
   };
 }

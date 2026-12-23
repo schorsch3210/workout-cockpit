@@ -5,7 +5,7 @@ const FILES = [
   './', 'manifest.webmanifest', 'css/style.css', 'css/glass.css', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/manrope.woff2', 'images/berge-dunkel.jpg', 'images/berge-hell.jpg',
   'js/app.js', 'js/db.js', 'js/dom.js', 'js/edit.js', 'js/fit.js', 'js/ftms.js', 'js/heart.js', 'js/shell.js',
-  'js/intervals.js', 'js/model.js', 'js/profile.js', 'js/record.js', 'js/ride.js', 'js/rides-ui.js', 'js/store.js', 'js/templates.js',
+  'js/intervals.js', 'js/login.js', 'js/model.js', 'js/profile.js', 'js/record.js', 'js/ride.js', 'js/rides-ui.js', 'js/store.js', 'js/templates.js',
   'js/theme.js', 'js/ticker.js', 'js/timing.js', 'js/trainer.js',
 ];
 
@@ -17,13 +17,13 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', (event) => {
-  const { request } = event;
+  const { request } = event; // gespeichert wird ohne den Teil nach „?“, dort kann ein Anmeldecode stehen
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
       const response = await fetch(request.url, { cache: 'no-cache' });
-      if (response.ok) event.waitUntil(cache.put(request.url, response.clone()));
+      if (response.ok) event.waitUntil(cache.put(request.url.split('?')[0], response.clone()));
       return response;
     } catch (error) {
       const saved = await cache.match(request.url, { ignoreSearch: true });
