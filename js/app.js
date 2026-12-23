@@ -136,11 +136,24 @@ $('workout').append(...GROUPS.map((g) => h('optgroup', { label: g.name },
   ...g.workouts.map((w) => h('option', { value: all.indexOf(w) }, w.name)))));
 const chosen = () => all[Number($('workout').value)];
 
+// Zeigt die Werte zum angetippten Balken. Während der Fahrt verschwinden sie nach einigen Sekunden wieder.
+const BAR_HINT = 'Tippe auf einen Balken, um die Watt zu sehen.';
+let barTimer;
+function showBar({ start: at }) {
+  const parts = ride?.parts ?? (ftp ? rideParts(chosen(), ftp) : null);
+  const target = $(ride ? 'ride-info' : 'preview-info');
+  if (!parts) { target.textContent = 'Trage zuerst deinen FTP ein, dann erscheinen hier die Watt.'; return; }
+  const part = parts.findLast((p) => p.start <= at);
+  target.textContent = [describePart(part, ride?.snapshot().factor), part.round && `Runde ${part.round}`, `Zone ${part.zone}`, describeCadence(part), `ab ${clock(part.start)}`].filter(Boolean).join(' · ');
+  clearTimeout(barTimer);
+  if (ride) barTimer = setTimeout(() => { target.textContent = BAR_HINT; }, 8000);
+}
+
 function draw(id, workout) {
   const width = Math.floor($(id).clientWidth);
   if (!width) return;
   const rider = { ftp };
-  $(id).replaceChildren(drawProfile(segments(workout, rider), { width, target: 'POWER', reference: ftp ? `${ftp} W` : undefined, onHover() {}, onSelect() {} }));
+  $(id).replaceChildren(drawProfile(segments(workout, rider), { width, target: 'POWER', reference: ftp ? `${ftp} W` : undefined, onHover: showBar, onSelect: showBar }));
 }
 function updateStart() {
   const why = !ftp ? 'Trage zuerst deinen FTP ein.' : state !== 'verbunden' ? 'Verbinde zuerst den Trainer.' : '';
@@ -151,6 +164,7 @@ function showWorkout() {
   const workout = chosen();
   const load = estimateLoad(workout, ftp);
   $('facts').textContent = `${formatDuration(totalSeconds(workout))} · Belastung ${load.tss} TSS · Intensität ${load.intensity} %`;
+  $('preview-info').textContent = BAR_HINT;
   draw('preview', workout);
   updateStart();
 }
@@ -228,6 +242,7 @@ function start() {
   message('');
   log(`Start: ${workout.name}, FTP ${ftp} W`);
   $('ride-name').textContent = workout.name;
+  $('ride-info').textContent = BAR_HINT;
   setView('ride');
   draw('ride-profile', workout);
   tick();
