@@ -4,6 +4,7 @@ import { h } from './dom.js';
 import { encodeFit } from './fit.js';
 import { checkKey, loadAccess, loadAuto, removeAccess, saveAccess, saveAuto, uploadRide } from './intervals.js';
 import { CLIENT_ID, beginLogin, finishLogin } from './login.js';
+import { activeProfile, listProfiles, ownerOf } from './profiles.js';
 import { clock } from './ride.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,10 +13,13 @@ const STATUS = { offen: 'Abgebrochen', fertig: 'Ganz gefahren', beendet: 'Vorzei
 const date = (id) => new Date(id).toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const value = (number, unit) => (number === null ? '–' : `${number} ${unit}`);
 
-function fileName(id) {
+const nameOf = (id) => listProfiles().find((p) => p.id === id)?.name ?? '';
+
+function fileName({ id, ...ride }) {
   const d = new Date(id);
+  const person = listProfiles().length > 1 ? nameOf(ownerOf(ride)).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') : '';
   const two = (n) => String(n).padStart(2, '0');
-  return `cockpit-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.fit`;
+  return `cockpit-${person && `${person}-`}${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.fit`;
 }
 
 export function initRides({ setView, onBack, onLogin, log }) {
@@ -30,7 +34,9 @@ export function initRides({ setView, onBack, onLogin, log }) {
 
   async function refresh() {
     try {
-      const rides = await listRides();
+      const profile = activeProfile().id;
+      const rides = (await listRides()).filter((r) => ownerOf(r) === profile);
+      if (profile !== activeProfile().id) return; // inzwischen gewechselt
       $('rides').replaceChildren(...rides.map((r) => h('li', {}, h('button', { type: 'button', class: 'secondary ride-item', onclick: () => open(r.id) },
         h('strong', {}, r.name),
         h('span', {}, `${date(r.id)} · ${clock(r.seconds)} · ${value(r.power, 'W')}${r.status === 'offen' ? ' · abgebrochen' : ''}`)))));
@@ -43,7 +49,8 @@ export function initRides({ setView, onBack, onLogin, log }) {
   }
 
   function showSend() {
-    const access = loadAccess();
+    const access = loadAccess(ownerOf(ride));
+    $('owner').disabled = sending;
     $('send').disabled = sending || !access || Boolean(ride.intervalsId);
     $('send').textContent = sending ? 'Sende …' : ride.intervalsId ? 'Ist in Intervals.icu' : 'An Intervals.icu senden';
     $('send-hint').hidden = Boolean(access) || Boolean(ride.intervalsId);
@@ -63,6 +70,10 @@ export function initRides({ setView, onBack, onLogin, log }) {
     $('sum-heart').parentElement.hidden = ride.heart === null;
     $('delete').textContent = 'Fahrt löschen';
     say('sum-message', '');
+    const people = listProfiles();
+    $('owner-section').hidden = people.length < 2;
+    $('owner').replaceChildren(...people.map((p) => h('option', { value: p.id, selected: p.id === ownerOf(ride) }, p.name)));
+    say('owner-message', '');
     showSend();
     setView('summary');
   }
@@ -87,7 +98,7 @@ export function initRides({ setView, onBack, onLogin, log }) {
   $('back').addEventListener('click', back);
   $('save-file').addEventListener('click', () => attempt(async () => {
     const url = URL.createObjectURL(new Blob([await makeFile(ride)], { type: 'application/octet-stream' }));
-    h('a', { href: url, download: fileName(ride.id) }).click();
+    h('a', { href: url, download: fileName(ride) }).click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     say('sum-message', 'Die Datei liegt bei deinen Downloads.', 'good');
   }));
@@ -97,7 +108,7 @@ export function initRides({ setView, onBack, onLogin, log }) {
     sending = true;
     showSend();
     try {
-      sent.intervalsId = (await uploadRide(loadAccess(), { name: sent.name, bytes: await makeFile(sent), fileName: fileName(sent.id) })) ?? 'ja';
+      sent.intervalsId = (await uploadRide(loadAccess(ownerOf(sent)), { name: sent.name, bytes: await makeFile(sent), fileName: fileName(sent) })) ?? 'ja';
       await updateRide(sent);
       if (ride === sent) say('sum-message', 'Die Fahrt ist in Intervals.icu.', 'good');
     } finally {
@@ -106,6 +117,17 @@ export function initRides({ setView, onBack, onLogin, log }) {
     }
   });
   $('send').addEventListener('click', send);
+  $('owner').addEventListener('change', () => attempt(async () => {
+    const before = nameOf(ownerOf(ride));
+    const wasSent = Boolean(ride.intervalsId);
+    ride.profile = Number($('owner').value);
+    ride.intervalsId = undefined; // für die neue Person noch nicht gesendet
+    await updateRide(ride);
+    $('ftp-after').hidden = true; // der Vorschlag galt der falschen Person
+    say('owner-message', `Die Fahrt gehört jetzt zu ${nameOf(ownerOf(ride))}.${wasSent ? ` In Intervals.icu steht sie weiterhin bei ${before}. Lösche sie dort bei Bedarf.` : ''}`, 'good');
+    say('sum-message', '');
+    showSend();
+  }));
   $('delete').addEventListener('click', () => attempt(async () => {
     if (Date.now() - deleteAsked > 4000) {
       deleteAsked = Date.now();
@@ -129,14 +151,14 @@ export function initRides({ setView, onBack, onLogin, log }) {
     $('auto-send').checked = loadAuto();
   }
   async function useKey(key) {
+    const { id } = activeProfile(); // man könnte währenddessen wechseln
     say('key-message', 'Prüfe den Schlüssel …');
     try {
       await checkKey(key);
-      saveAccess({ key });
-      $('key').value = '';
-      say('key-message', '');
+      saveAccess({ key }, id);
+      if (id === activeProfile().id) { $('key').value = ''; say('key-message', ''); }
     } catch (e) {
-      say('key-message', e.message, 'bad');
+      if (id === activeProfile().id) say('key-message', e.message, 'bad');
     }
     showAccess();
   }
@@ -152,11 +174,12 @@ export function initRides({ setView, onBack, onLogin, log }) {
   async function returnFromLogin() {
     const { search } = location;
     if (!CLIENT_ID || !search) return;
+    const { id } = activeProfile();
     history.replaceState(null, '', here); // der einmalige Code soll nicht in der Adresse stehen bleiben
     try {
       const login = await finishLogin({ search });
       if (!login) return;
-      saveAccess(login);
+      saveAccess(login, id);
       say('key-message', 'Die Anmeldung hat geklappt.', 'good');
     } catch (e) {
       say('key-message', e.message, 'bad');
@@ -180,6 +203,8 @@ export function initRides({ setView, onBack, onLogin, log }) {
   refresh();
   return {
     open,
-    autoSend() { if (ride && loadAccess() && loadAuto() && ride.seconds >= AUTO_MIN) send(); },
+    // nach dem Wechsel der Person
+    reload() { $('key').value = ''; say('key-message', ''); showAccess(); return refresh(); },
+    autoSend() { if (ride && loadAccess(ownerOf(ride)) && loadAuto() && ride.seconds >= AUTO_MIN) send(); },
   };
 }

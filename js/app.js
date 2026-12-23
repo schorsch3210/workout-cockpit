@@ -6,6 +6,8 @@ import { h } from './dom.js';
 import { describeCadence, formatDuration, segments } from './edit.js';
 import { estimateLoad, totalSeconds } from './model.js';
 import { drawProfile } from './profile.js';
+import { initProfiles } from './profiles-ui.js';
+import { activeProfile, listProfiles } from './profiles.js';
 import { createRecording } from './record.js';
 import { clock, createRide, describePart, describeWatts, rideParts } from './ride.js';
 import { initRides } from './rides-ui.js';
@@ -174,6 +176,7 @@ function draw(id, workout) {
 function updateStart() {
   const why = !ftp ? 'Trage zuerst deinen FTP ein oder lass ihn schätzen.' : state !== 'verbunden' ? 'Verbinde zuerst den Trainer.' : '';
   $('start').disabled = Boolean(why);
+  $('start').textContent = listProfiles().length > 1 ? `Training starten als ${activeProfile().name}` : 'Training starten';
   $('start-hint').textContent = why;
 }
 function showWorkout() {
@@ -267,7 +270,7 @@ function start() {
   ride = createRide(rideParts(workout, ftp));
   $('save-warning').hidden = true;
   recording = createRecording({
-    name: workout.name, ftp, write: writeRide,
+    name: workout.name, ftp, profile: activeProfile().id, write: writeRide,
     onSaved: (error) => {
       if (error) log(`Speichern: ${error.message}`);
       $('save-warning').hidden = !error;
@@ -338,6 +341,18 @@ $('heart-connect').addEventListener('click', async () => {
 });
 $('heart-disconnect').addEventListener('click', () => { heartSilent = false; heart.disconnect(); });
 
+const people = initProfiles({
+  log,
+  onSwitch: () => {
+    ftp = loadFtp();
+    $('ftp').value = ftp ?? '';
+    $('ftp-message').textContent = '';
+    fitness.reset();
+    rides.reload();
+    showWorkout();
+  },
+});
+
 $('ftp').value = ftp ?? '';
 $('ftp').addEventListener('input', () => {
   const value = Number($('ftp').value);
@@ -381,4 +396,5 @@ initShell({ onShow: (tab) => { if (tab === 'training') draw('preview', chosen())
 showState('getrennt');
 showHeartState('getrennt');
 showWorkout();
+people.askAtStart();
 new Worker('js/ticker.js').addEventListener('message', tick);

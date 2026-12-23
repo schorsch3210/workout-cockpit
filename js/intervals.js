@@ -1,29 +1,32 @@
 // Verbindung zu Intervals.icu, entweder über eine Anmeldung ({ token, name }) oder einen API-Schlüssel ({ key }).
-// Athlet "0" bedeutet: der Besitzer des Zugangs.
+// Athlet "0" bedeutet: der Besitzer des Zugangs. Jedes Fahrerprofil hat seinen eigenen Zugang.
+import { keyFor } from './profiles.js';
+
 const API = 'https://intervals.icu/api/v1';
 const BASE = `${API}/athlete/0`;
 const KEY = 'cockpit-intervals-key';
 const LOGIN = 'cockpit-intervals-login';
 const AUTO = 'cockpit-auto-send';
 
-export function loadAccess() {
-  const login = JSON.parse(localStorage.getItem(LOGIN) ?? 'null');
-  const key = localStorage.getItem(KEY);
+export function loadAccess(profile) {
+  const login = JSON.parse(localStorage.getItem(keyFor(LOGIN, profile)) ?? 'null');
+  const key = localStorage.getItem(keyFor(KEY, profile));
   return login ?? (key ? { key } : null);
 }
-export function saveAccess(access) {
-  if (access.token) { localStorage.setItem(LOGIN, JSON.stringify(access)); localStorage.removeItem(KEY); }
-  else { localStorage.setItem(KEY, access.key); localStorage.removeItem(LOGIN); }
+export function saveAccess(access, profile) {
+  const [key, login] = [keyFor(KEY, profile), keyFor(LOGIN, profile)];
+  if (access.token) { localStorage.setItem(login, JSON.stringify(access)); localStorage.removeItem(key); }
+  else { localStorage.setItem(key, access.key); localStorage.removeItem(login); }
 }
 // Entfernt den Zugang hier und meldet eine Anmeldung auch bei Intervals.icu ab, soweit erreichbar.
-export function removeAccess() {
-  const access = loadAccess();
-  for (const name of [KEY, LOGIN, AUTO]) localStorage.removeItem(name);
+export function removeAccess(profile) {
+  const access = loadAccess(profile);
+  for (const name of [KEY, LOGIN, AUTO]) localStorage.removeItem(keyFor(name, profile));
   if (access?.token) fetch(`${API}/disconnect-app`, { method: 'DELETE', headers: headers(access), credentials: 'omit' }).catch(() => {});
 }
 const headers = ({ token, key }) => ({ Authorization: token ? `Bearer ${token}` : `Basic ${btoa(`API_KEY:${key}`)}` });
-export const loadAuto = () => localStorage.getItem(AUTO) === 'ja';
-export const saveAuto = (on) => (on ? localStorage.setItem(AUTO, 'ja') : localStorage.removeItem(AUTO));
+export const loadAuto = () => localStorage.getItem(keyFor(AUTO)) === 'ja';
+export const saveAuto = (on) => (on ? localStorage.setItem(keyFor(AUTO), 'ja') : localStorage.removeItem(keyFor(AUTO)));
 
 export function errorText(status, access) {
   if (status === 401 || status === 403) return access?.token ? 'Die Anmeldung bei Intervals.icu gilt nicht mehr. Bitte trenne die Verbindung und melde dich neu an.' : 'Der Schlüssel wurde nicht akzeptiert. Bitte prüfe ihn in den Intervals.icu-Einstellungen.';

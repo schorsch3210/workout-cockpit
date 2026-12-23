@@ -25,6 +25,8 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
 - [x] **FTP unbekannt:** Startwert aus Gewicht und Trainingsstand (1,5 / 2 / 2,5 W pro kg), Frage nach Fahrten ab 10 min
   (höchstens 15 % Änderung, nur mit Zustimmung) und Stufentest (jede Minute 6 % mehr, FTP = 75 % der besten Minute).
   Mit nachgestelltem Trainer geprüft, Test am echten Kickr steht aus.
+- [x] **Fahrerprofile:** Mehrere Personen teilen sich ein Gerät. Eigener FTP, eigene Fahrten, eigenes Intervals.icu (freiwillig).
+  Frage „Wer fährt?“ beim Öffnen, Fahrten lassen sich umhängen. Profile ordnen nur, sie sind kein Zugriffsschutz.
 - [ ] **Später: Pulsgurt.** Polar H10 mit Firmware 4.3.2 und ausgeschaltetem sicheren Modus noch einmal testen.
 - [ ] **5. Trainings aus dem Workout-Planer übernehmen.**
 

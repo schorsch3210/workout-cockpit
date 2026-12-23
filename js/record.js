@@ -19,7 +19,7 @@ export function summarize(points) {
 
 // status: 'offen' (läuft noch oder wurde abgebrochen) | 'fertig' | 'beendet' (vorzeitig)
 // write(ride, from, points) speichert die Übersicht und die neuen Punkte ab Nummer from.
-export function createRecording({ name, ftp, write, onSaved = () => {} }) {
+export function createRecording({ name, ftp, profile = 1, write, onSaved = () => {} }) {
   const points = [];
   let id = null;
   let status = 'offen';
@@ -37,7 +37,7 @@ export function createRecording({ name, ftp, write, onSaved = () => {} }) {
       const from = saved;
       const part = points.slice(from);
       const now = status;
-      await write({ id, name, ftp, status: now, ...summarize(points.slice(0, from + part.length)) }, from, part);
+      await write({ id, name, ftp, profile, status: now, ...summarize(points.slice(0, from + part.length)) }, from, part);
       saved = from + part.length;
       savedStatus = now;
       onSaved(null);

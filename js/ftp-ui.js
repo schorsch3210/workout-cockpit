@@ -28,7 +28,7 @@ export function initFtp({ setFtp }) {
     $('feel').hidden = !choices;
     proposal = watts;
     $('ftp-apply').hidden = watts === null;
-    $('ftp-apply').textContent = `FTP auf ${watts} W setzen`;
+    $('ftp-apply').textContent = `${watts} W als meinen FTP speichern`;
     $('ftp-after').hidden = false;
   }
 
@@ -49,6 +49,7 @@ export function initFtp({ setFtp }) {
   });
 
   return {
+    reset() { $('weight').value = ''; $('estimate').textContent = ''; $('ftp-help').open = false; },
     // Direkt nach einer Fahrt aufrufen. part: letzter Abschnitt, complete: ganz bis zum Ende gefahren
     afterRide({ workout, points, ftp, factor, intensity, part, complete }) {
       if (workout.test) {

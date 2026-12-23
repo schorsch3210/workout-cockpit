@@ -22,6 +22,10 @@
         <h1>Workout-Cockpit</h1>
         <p class="tagline">Radtrainings direkt auf dem Smarttrainer fahren</p>
       </div>
+      <button id="who" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>
+        <span id="who-name"></span>
+      </button>
       <button id="mode-toggle" type="button">
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
@@ -89,6 +93,18 @@
       <h2>Meine Fahrten</h2>
       <p id="rides-empty" class="note">Noch keine Fahrt. Jede Fahrt wird automatisch auf diesem Gerät gespeichert.</p>
       <ul id="rides"></ul>
+    </section>
+
+    <section data-area="more">
+      <h2>Fahrerprofil</h2>
+      <p class="note">Jede Person auf diesem Gerät hat ihren eigenen FTP, ihre eigenen Fahrten und auf Wunsch ihr eigenes Intervals.icu. Ein Konto ist nicht nötig. Wechseln kannst du oben beim Namen.</p>
+      <form id="profile-form">
+        <label for="profile-name">Name</label>
+        <input id="profile-name" type="text" maxlength="20" autocomplete="off" required>
+        <button class="secondary" type="submit">Namen speichern</button>
+      </form>
+      <button id="profile-delete" class="secondary" type="button" hidden>Profil löschen</button>
+      <p id="profile-message" class="message" role="status"></p>
     </section>
 
     <section data-area="more">
@@ -222,6 +238,12 @@
       </div>
       <button id="ftp-apply" type="button" hidden></button>
     </section>
+    <section id="owner-section" hidden>
+      <label class="line">Gefahren von
+        <select id="owner" autocomplete="off"></select>
+      </label>
+      <p id="owner-message" class="message" role="status"></p>
+    </section>
     <section class="stack">
       <h2>Exportieren (freiwillig)</h2>
       <button id="send" type="button">An Intervals.icu senden</button>
@@ -235,5 +257,17 @@
       <button id="delete" class="secondary" type="button">Fahrt löschen</button>
     </div>
   </main>
+
+  <dialog id="people-dialog" aria-labelledby="people-title">
+    <h2 id="people-title">Wer fährt?</h2>
+    <ul id="people"></ul>
+    <form id="person-form">
+      <label for="person">Neue Person</label>
+      <input id="person" type="text" maxlength="20" placeholder="Name" autocomplete="off" required>
+      <button class="secondary" type="submit">Anlegen</button>
+      <p id="person-message" class="message" role="status"></p>
+    </form>
+    <button id="people-close" class="secondary" type="button">Schliessen</button>
+  </dialog>
 </body>
 </html>

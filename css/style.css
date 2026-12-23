@@ -4,6 +4,7 @@
   color-scheme: light dark;
   --bg: light-dark(#f4f4fa, #141018);
   --card: light-dark(#ffffff, #242030);
+  --dialog: light-dark(#ffffff, #242030);
   --text: light-dark(#212121, #f0edf5);
   --muted: light-dark(#5f5f6b, #aaa6b8);
   --line: light-dark(#d3d3de, #443d55);
@@ -82,6 +83,9 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .stack p { margin: 0; }
 
 #login { margin-bottom: .8rem; }
+#profile-delete { margin-top: .6rem; }
+.line { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: .6rem; font-weight: 600; }
+#owner { font-weight: 400; }
 #ftp-help { margin-top: .8rem; }
 #pause:has(+ [hidden]) { grid-column: 1 / -1; }
 #feel { margin: 0; }
@@ -127,6 +131,14 @@ header > div { flex: 1; min-width: 0; }
 #mode-toggle { display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; padding: 0; color: var(--text); background: var(--card); border-color: var(--line); border-radius: 50%; }
 #mode-toggle svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-mode=dark] .sun, :root[data-mode=light] .moon { display: none; }
+#who { display: flex; align-items: center; gap: .4rem; flex: 0 1 auto; width: auto; min-width: 2.75rem; max-width: 9rem; min-height: 2.75rem; padding: 0 .8rem 0 .6rem; color: var(--text); background: var(--card); border-color: var(--line); border-radius: 2rem; font-size: .9rem; }
+#who svg { flex: none; width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mode-toggle { flex: none; }
+dialog { width: min(24rem, calc(100% - 1.5rem)); max-height: 85dvh; padding: 1.25rem; overflow: auto; color: var(--text); background: var(--dialog); border: 1px solid var(--line); border-radius: .75rem; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+#people { display: grid; gap: .5rem; margin: .8rem 0 1.2rem; padding: 0; list-style: none; }
+#people-close { margin-top: .6rem; }
 .segments { grid-auto-flow: column; grid-auto-columns: 1fr; gap: .25rem; margin-top: .75rem; }
 .segments legend { font-weight: 400; color: var(--muted); }
 .segments label { position: relative; padding: 0; }

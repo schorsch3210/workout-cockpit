@@ -11,6 +11,7 @@
   --on-accent: light-dark(#ffffff, #161616);
   --bg: light-dark(#ffffff85, #0000004d);
   --card: transparent;
+  --dialog: light-dark(#f3f7fb, #1b212c);
   --good: light-dark(#0f5c20, #8fe3a2);
   --bad: light-dark(#a80033, #ffb3bf);
   background: light-dark(#cfdeec, #141a26);
@@ -25,11 +26,13 @@
 }
 
 /* Milchglas-Flächen */
-[data-design=glass] :is(section, #mode-toggle, #tabs) {
+[data-design=glass] :is(section, #who, #mode-toggle, #tabs) {
   background: var(--glass); border: 1px solid light-dark(#ffffffb0, #ffffff2e);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 [data-design=glass] section { padding: 1.15rem; border-radius: 1.75rem; }
+
+[data-design=glass] dialog { border-radius: 1.75rem; }
 
 /* Schrift */
 [data-design=glass] header h1 { font-size: 1.15rem; font-weight: 600; }
