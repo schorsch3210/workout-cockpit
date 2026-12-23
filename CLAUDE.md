@@ -19,6 +19,9 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 - `js/model.js`, `edit.js`, `templates.js`, `profile.js` und `dom.js` stammen unverändert aus dem Workout-Planer,
   damit beide dieselben Trainings verstehen. Dort zuerst ändern, dann kopieren.
 - `tests/fake.js` stellt Trainer und Pulsgurt nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.
+- Als App installierbar: `manifest.webmanifest`, `js/install.js` (Knopf), `sw.js` (Start ohne Internet; neue Dateien dort in `FILES` eintragen, ein Test prüft das).
+  Planer und Cockpit liegen online unter derselben Hauptadresse. Deshalb brauchen `id` im Manifest, der Zwischenspeicher
+  und Einträge im Browser eigene Namen (`/workout-cockpit/`, `cockpit`, `cockpit-…`).
 - Vorgaben nur in Watt (ERG-Modus). Puls ist höchstens eine Anzeige.
 - Beim Fahren muss die App offen und sichtbar sein, darauf in der App hinweisen.
 
@@ -26,3 +29,4 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 
 - Starten: `start.bat` oder `node scripts/server.mjs`, dann http://localhost:5174
 - Tests: `node --test`
+- Veröffentlichen: nach Rückfrage `git push`, GitHub Pages stellt `main` online: https://schorsch3210.github.io/workout-cockpit/

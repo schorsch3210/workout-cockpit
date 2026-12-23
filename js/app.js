@@ -2,6 +2,7 @@
 import { createHeart } from './heart.js';
 import { h } from './dom.js';
 import { describeCadence, formatDuration, segments } from './edit.js';
+import { initInstall } from './install.js';
 import { estimateLoad, totalSeconds } from './model.js';
 import { drawProfile } from './profile.js';
 import { clock, createRide, describePart, describeWatts, rideParts } from './ride.js';
@@ -317,6 +318,7 @@ if (!navigator.bluetooth) {
   $('heart-connect').disabled = true;
   message('Dieser Browser kann kein Bluetooth. Bitte Chrome oder Edge am PC oder Chrome auf Android benutzen. Auf dem iPhone geht es nicht.', 'bad');
 }
+initInstall($('install'));
 showState('getrennt');
 showHeartState('getrennt');
 showWorkout();

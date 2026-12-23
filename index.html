@@ -3,8 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Workout-Cockpit: Radtrainings auf dem Smarttrainer fahren</title>
+  <meta name="theme-color" content="#cfdeec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141a26" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -14,6 +19,7 @@
       <h1>Workout-Cockpit</h1>
       <p>Radtrainings direkt auf dem Smarttrainer fahren</p>
     </header>
+    <button id="install" class="secondary" type="button" hidden>App installieren</button>
 
     <section>
       <h2 id="device">Trainer</h2>

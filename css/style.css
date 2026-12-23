@@ -26,6 +26,7 @@ h1 { font-size: 1.3rem; font-weight: 600; margin: 0; }
 h2 { font-size: 1.15rem; font-weight: 500; margin: 0; }
 p { margin: .3rem 0 .8rem; }
 header p { margin: 0; font-size: .85rem; }
+#install { margin-bottom: .8rem; }
 section { margin-bottom: .8rem; padding: 1.15rem; background: var(--glass); border: 1px solid light-dark(#ffffffb0, #ffffff2e); border-radius: 1.75rem; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 button { width: 100%; min-height: 3rem; padding: .6rem 1rem; font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent); border-radius: 2rem; cursor: pointer; }
 button.secondary { color: var(--text); background: light-dark(#ffffff80, #ffffff1a); border-color: var(--line); }
