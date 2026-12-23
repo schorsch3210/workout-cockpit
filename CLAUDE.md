@@ -29,6 +29,7 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 - Als App installierbar: `manifest.webmanifest`, `js/shell.js` (untere Leiste, Installieren-Knopf), `sw.js` (Start ohne Internet; neue Dateien dort in `FILES` eintragen, ein Test prüft das).
   Planer und Cockpit liegen online unter derselben Hauptadresse. Deshalb brauchen `id` im Manifest, der Zwischenspeicher
   und Einträge im Browser eigene Namen (`/workout-cockpit/`, `cockpit`, `cockpit-…`).
+- Herkunft von Fotos und Schrift: `LIZENZEN.md`. Copyright der App (keine offene Lizenz, Wunsch des Nutzers): `COPYRIGHT.md`, wie im Planer.
 - Vorgaben nur in Watt (ERG-Modus). Puls ist höchstens eine Anzeige.
 - Beim Fahren muss die App offen und sichtbar sein, darauf in der App hinweisen.
 

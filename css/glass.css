@@ -37,6 +37,7 @@
 /* Schrift */
 [data-design=glass] header h1 { font-size: 1.15rem; font-weight: 600; }
 [data-design=glass] .tagline { color: var(--text); }
+[data-design=glass] footer { color: var(--text); }
 [data-design=glass] h2 { font-weight: 500; }
 [data-design=glass] :is(dd, .part-left) { font-weight: 300; }
 
