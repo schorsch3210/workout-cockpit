@@ -3,12 +3,12 @@ import { writeRide } from './db.js';
 import { createHeart } from './heart.js';
 import { h } from './dom.js';
 import { describeCadence, formatDuration, segments } from './edit.js';
-import { initInstall } from './install.js';
 import { estimateLoad, totalSeconds } from './model.js';
 import { drawProfile } from './profile.js';
 import { createRecording } from './record.js';
 import { clock, createRide, describePart, describeWatts, rideParts } from './ride.js';
 import { initRides } from './rides-ui.js';
+import { initShell } from './shell.js';
 import { GROUPS, loadFtp, saveFtp, validFtp } from './store.js';
 import { createTrainer } from './trainer.js';
 
@@ -287,7 +287,7 @@ async function finish() {
   recording = null;
   askedAt = 0;
   await done.flush();
-  if (done.id && $('save-warning').hidden) await rides.open(done.id);
+  if (done.id && $('save-warning').hidden) { await rides.open(done.id); rides.autoSend(); }
   else { setView('setup'); showWorkout(); }
   if (state === 'getrennt') screenLock?.release();
   else await run(() => trainer.release());
@@ -354,7 +354,7 @@ if (!navigator.bluetooth) {
   $('heart-connect').disabled = true;
   message('Dieser Browser kann kein Bluetooth. Bitte Chrome oder Edge am PC oder Chrome auf Android benutzen. Auf dem iPhone geht es nicht.', 'bad');
 }
-initInstall($('install'));
+initShell({ onShow: (tab) => { if (tab === 'training') draw('preview', chosen()); } }); // vorher war die Grafik verdeckt
 showState('getrennt');
 showHeartState('getrennt');
 showWorkout();

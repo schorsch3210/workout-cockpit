@@ -1,0 +1,65 @@
+/* Design „Glas“: Milchglas über einem Bergfoto. Gilt nur, wenn es unter „Mehr“ gewählt ist.
+   Farben und Aufbau des Designs „Klassisch“ stehen in style.css. */
+@font-face { font-family: Manrope; src: url(../fonts/manrope.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+
+[data-design=glass] {
+  --glass: light-dark(rgb(255 255 255 / .68), rgb(20 23 28 / .58));
+  --text: light-dark(#14202b, #ffffff);
+  --muted: light-dark(#2c3a48, #ffffffd0);
+  --line: light-dark(#14202b2e, #ffffff33);
+  --accent: light-dark(#14202b, #ffffff);
+  --on-accent: light-dark(#ffffff, #161616);
+  --bg: light-dark(#ffffff85, #0000004d);
+  --card: transparent;
+  --good: light-dark(#0f5c20, #8fe3a2);
+  --bad: light-dark(#a80033, #ffb3bf);
+  background: light-dark(#cfdeec, #141a26);
+}
+[data-design=glass] body { background: none; font-family: Manrope, system-ui, sans-serif; }
+[data-design=glass] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform; /* eigene Ebene: weniger Neuzeichnen beim Scrollen */
+  background: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .35)), url(../images/berge-hell.jpg) center / cover;
+}
+[data-design=glass][data-mode=dark] body::before {
+  background: linear-gradient(rgb(8 13 20 / .55), rgb(8 13 20 / .3) 45%, rgb(8 13 20 / .5)), url(../images/berge-dunkel.jpg) center / cover;
+}
+
+/* Milchglas-Flächen */
+[data-design=glass] :is(section, #mode-toggle, #tabs) {
+  background: var(--glass); border: 1px solid light-dark(#ffffffb0, #ffffff2e);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+[data-design=glass] section { padding: 1.15rem; border-radius: 1.75rem; }
+
+/* Schrift */
+[data-design=glass] header h1 { font-size: 1.15rem; font-weight: 600; }
+[data-design=glass] .tagline { color: var(--text); }
+[data-design=glass] h2 { font-weight: 500; }
+[data-design=glass] :is(dd, .part-left) { font-weight: 300; }
+
+/* Bedienelemente */
+[data-design=glass] :is(input:not([type=radio], [type=checkbox]), select) { border-radius: .9rem; }
+[data-design=glass] :is(option, optgroup) { color: #14202b; background: #fff; }
+[data-design=glass] button { border-radius: 2rem; }
+[data-design=glass] button.secondary { color: var(--text); background: light-dark(#ffffff80, #ffffff1a); border-color: var(--line); }
+[data-design=glass] :is(.ride, .ride > div, .ride .row, .summary > div) > button.secondary { background: var(--glass); }
+[data-design=glass] .ride-item { border-radius: 1.2rem; }
+[data-design=glass] .part::before { border-radius: 50%; }
+
+/* Grafik */
+[data-design=glass] .bar { rx: 3px; }
+[data-design=glass] .axis { stroke: none; }
+[data-design=glass] .reference { stroke: var(--text); opacity: .8; }
+[data-design=glass] .reference-label { stroke: none; }
+
+@media (max-width: 47.99rem) {
+  [data-design=glass] .setup { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  [data-design=glass] #tabs { background: light-dark(rgb(255 255 255 / .8), rgb(20 23 28 / .78)); inset: auto .9rem calc(.8rem + env(safe-area-inset-bottom)); height: 4rem; padding: 0; align-items: center; border-radius: 2rem; }
+  [data-design=glass] #tabs button { width: 3rem; height: 3rem; min-height: 0; padding: 0; place-content: center; justify-self: center; border-radius: 50%; color: var(--text); }
+  [data-design=glass] #tabs button[aria-current] { color: var(--on-accent); background: var(--accent); }
+  [data-design=glass] #tabs span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* Wer am Gerät weniger Transparenz einstellt, bekommt deckende Flächen. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-design=glass] { --glass: light-dark(#f3f7fb, #1b212c); }
+}

@@ -1,12 +1,13 @@
 // Verbindung zu Intervals.icu. Athlet "0" bedeutet: der Besitzer des Schlüssels.
 const BASE = 'https://intervals.icu/api/v1/athlete/0';
 const KEY = 'cockpit-intervals-key';
-const PLANNER_KEY = 'intervals-key'; // Workout-Planer, online unter derselben Hauptadresse
+const AUTO = 'cockpit-auto-send';
 
 export const loadKey = () => localStorage.getItem(KEY);
 export const saveKey = (key) => localStorage.setItem(KEY, key);
-export const removeKey = () => localStorage.removeItem(KEY);
-export const plannerKey = () => localStorage.getItem(PLANNER_KEY);
+export const removeKey = () => { localStorage.removeItem(KEY); localStorage.removeItem(AUTO); };
+export const loadAuto = () => localStorage.getItem(AUTO) === 'ja';
+export const saveAuto = (on) => (on ? localStorage.setItem(AUTO, 'ja') : localStorage.removeItem(AUTO));
 
 export function errorText(status) {
   if (status === 401 || status === 403) return 'Der Schlüssel wurde nicht akzeptiert. Bitte prüfe ihn in den Intervals.icu-Einstellungen.';

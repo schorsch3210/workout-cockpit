@@ -7,6 +7,9 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 ## Zusammenarbeit
 
 - Der Nutzer ist Anfänger: auf Deutsch antworten, einfach erklären. Oberfläche auf Deutsch (Schweizer „ss“).
+- Planer und Cockpit sollen gleich aussehen und sich gleich bedienen lassen (Wunsch des Nutzers): Wer eine App kennt, soll auch die andere
+  bedienen können. Vor Änderungen an der Oberfläche nachsehen, wie der Planer es löst. Zwei Designs wie dort: „Klassisch“
+  (`css/style.css`, Grundlage) und „Glas“ (`css/glass.css`, Ergänzungen). Beide in hell und dunkel prüfen.
 - Nach jedem funktionierenden Schritt testen und committen, Nachrichten auf Deutsch.
 - Vor dem Veröffentlichen fragen. Keine Schlüssel oder persönlichen Daten einchecken.
 
@@ -17,12 +20,12 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
   `js/timing.js` (Warten), `js/ride.js` (Ablauf des Trainings, rein), `js/ticker.js` (Taktgeber),
   `js/store.js` (FTP, Trainingsauswahl), `js/app.js` (Oberfläche),
   `js/record.js` (Aufzeichnung, rein), `js/db.js` (Speicher im Browser), `js/fit.js` (FIT-Datei, rein), `js/intervals.js` (Senden an Intervals.icu),
-  `js/rides-ui.js` (Liste, Zusammenfassung, Export), `js/theme.js` (dunkel als Standard, hell).
+  `js/rides-ui.js` (Liste, Zusammenfassung, Export), `js/theme.js` (Design und Ansicht, Standard Glas und dunkel).
 - Der Intervals.icu-Schlüssel liegt nur im `localStorage`, nie in Code, Commits, Protokoll oder Adressen.
 - `js/model.js`, `edit.js`, `templates.js`, `profile.js` und `dom.js` stammen unverändert aus dem Workout-Planer,
   damit beide dieselben Trainings verstehen. Dort zuerst ändern, dann kopieren.
 - `tests/fake.js` stellt Trainer und Pulsgurt nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.
-- Als App installierbar: `manifest.webmanifest`, `js/install.js` (Knopf), `sw.js` (Start ohne Internet; neue Dateien dort in `FILES` eintragen, ein Test prüft das).
+- Als App installierbar: `manifest.webmanifest`, `js/shell.js` (untere Leiste, Installieren-Knopf), `sw.js` (Start ohne Internet; neue Dateien dort in `FILES` eintragen, ein Test prüft das).
   Planer und Cockpit liegen online unter derselben Hauptadresse. Deshalb brauchen `id` im Manifest, der Zwischenspeicher
   und Einträge im Browser eigene Namen (`/workout-cockpit/`, `cockpit`, `cockpit-…`).
 - Vorgaben nur in Watt (ERG-Modus). Puls ist höchstens eine Anzeige.

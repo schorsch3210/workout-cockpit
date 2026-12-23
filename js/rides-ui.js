@@ -2,10 +2,11 @@
 import { deleteRide, getRide, listRides, readPoints, updateRide } from './db.js';
 import { h } from './dom.js';
 import { encodeFit } from './fit.js';
-import { checkKey, loadKey, plannerKey, removeKey, saveKey, uploadRide } from './intervals.js';
+import { checkKey, loadAuto, loadKey, removeKey, saveAuto, saveKey, uploadRide } from './intervals.js';
 import { clock } from './ride.js';
 
 const $ = (id) => document.getElementById(id);
+const AUTO_MIN = 60; // Sekunden, kürzere Fahrten sind meist nur Versuche
 const STATUS = { offen: 'Abgebrochen', fertig: 'Ganz gefahren', beendet: 'Vorzeitig beendet' };
 const date = (id) => new Date(id).toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const value = (number, unit) => (number === null ? '–' : `${number} ${unit}`);
@@ -88,8 +89,8 @@ export function initRides({ setView, onBack, log }) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     say('sum-message', 'Die Datei liegt bei deinen Downloads.', 'good');
   }));
-  $('send').addEventListener('click', () => attempt(async () => {
-    if (sending) return;
+  const send = () => attempt(async () => {
+    if (sending || !ride || ride.intervalsId) return;
     const sent = ride; // man kann währenddessen eine andere Fahrt öffnen
     sending = true;
     showSend();
@@ -101,7 +102,8 @@ export function initRides({ setView, onBack, log }) {
       sending = false;
       if (ride) showSend();
     }
-  }));
+  });
+  $('send').addEventListener('click', send);
   $('delete').addEventListener('click', () => attempt(async () => {
     if (Date.now() - deleteAsked > 4000) {
       deleteAsked = Date.now();
@@ -118,10 +120,9 @@ export function initRides({ setView, onBack, log }) {
   function showKey() {
     const key = loadKey();
     $('key-form').hidden = Boolean(key);
-    $('key-remove').hidden = !key;
-    $('key-planner').hidden = Boolean(key) || !plannerKey();
-    $('key-state').textContent = key ? 'Verbunden' : 'Nicht verbunden';
-    $('key-state').className = key ? 'good' : '';
+    $('key-options').hidden = !key;
+    $('key-state').hidden = !key;
+    $('auto-send').checked = loadAuto();
   }
   async function useKey(key) {
     say('key-message', 'Prüfe den Schlüssel …');
@@ -140,10 +141,13 @@ export function initRides({ setView, onBack, log }) {
     const key = $('key').value.trim();
     if (key) useKey(key);
   });
-  $('key-planner').addEventListener('click', () => useKey(plannerKey()));
+  $('auto-send').addEventListener('change', () => saveAuto($('auto-send').checked));
   $('key-remove').addEventListener('click', () => { removeKey(); say('key-message', ''); showKey(); });
 
   showKey();
   refresh();
-  return { open };
+  return {
+    open,
+    autoSend() { if (ride && loadKey() && loadAuto() && ride.seconds >= AUTO_MIN) send(); },
+  };
 }

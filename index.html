@@ -10,18 +10,24 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/glass.css">
   <script src="js/theme.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
-<body data-view="setup">
+<body data-view="setup" data-tab="training">
   <main class="setup">
     <header>
-      <h1>Workout-Cockpit</h1>
-      <p>Radtrainings direkt auf dem Smarttrainer fahren</p>
+      <div>
+        <h1>Workout-Cockpit</h1>
+        <p class="tagline">Radtrainings direkt auf dem Smarttrainer fahren</p>
+      </div>
+      <button id="mode-toggle" type="button">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
     </header>
-    <button id="install" class="secondary" type="button" hidden>App installieren</button>
 
-    <section>
+    <section data-area="training">
       <h2 id="device">Trainer</h2>
       <p><span id="state" role="status"></span> <span id="test-power" class="note"></span></p>
       <button id="connect" type="button">Trainer verbinden</button>
@@ -30,7 +36,7 @@
       <p class="note hint">Verbinde den Trainer hier und nicht in den Windows-Einstellungen. Trenne vorher ROAM, Zwift und die Wahoo-App.</p>
     </section>
 
-    <section>
+    <section data-area="training">
       <h2>Training</h2>
       <div class="fields">
         <label>Dein FTP (Watt)
@@ -49,13 +55,7 @@
       <p class="note hint">Lass das Cockpit während der Fahrt offen und sichtbar, sonst kann die Steuerung stehen bleiben.</p>
     </section>
 
-    <section>
-      <h2>Meine Fahrten</h2>
-      <p id="rides-empty" class="note">Noch keine Fahrt. Jede Fahrt wird automatisch auf diesem Gerät gespeichert.</p>
-      <ul id="rides"></ul>
-    </section>
-
-    <section>
+    <section data-area="training">
       <h2 id="heart-device">Pulsgurt (freiwillig)</h2>
       <p><span id="heart-state" role="status"></span> <span id="heart-now" class="note"></span></p>
       <button id="heart-connect" class="secondary" type="button">Pulsgurt verbinden</button>
@@ -63,31 +63,48 @@
       <p id="heart-message" class="message" role="status"></p>
     </section>
 
-    <section>
-      <h2>Intervals.icu (freiwillig)</h2>
-      <p><span id="key-state" role="status"></span></p>
-      <button id="key-planner" class="secondary" type="button" hidden>Schlüssel vom Workout-Planer übernehmen</button>
+    <section data-area="rides">
+      <h2>Meine Fahrten</h2>
+      <p id="rides-empty" class="note">Noch keine Fahrt. Jede Fahrt wird automatisch auf diesem Gerät gespeichert.</p>
+      <ul id="rides"></ul>
+    </section>
+
+    <section data-area="more">
+      <h2>Darstellung</h2>
+      <fieldset class="segments">
+        <legend>Design</legend>
+        <label><input type="radio" name="design" value="glass" autocomplete="off"><span>Glas</span></label>
+        <label><input type="radio" name="design" value="classic" autocomplete="off"><span>Klassisch</span></label>
+      </fieldset>
+      <fieldset class="segments">
+        <legend>Ansicht</legend>
+        <label><input type="radio" name="theme" value="auto" autocomplete="off"><span>Automatisch</span></label>
+        <label><input type="radio" name="theme" value="light" autocomplete="off"><span>Hell</span></label>
+        <label><input type="radio" name="theme" value="dark" autocomplete="off"><span>Dunkel</span></label>
+      </fieldset>
+    </section>
+
+    <section data-area="more">
+      <h2>Mit Intervals.icu verbinden</h2>
+      <p id="key-state" class="good" role="status" hidden>Verbunden</p>
       <form id="key-form">
-        <p class="note">Damit kannst du Fahrten an Intervals.icu senden. Den Schlüssel findest du dort in den Einstellungen, fast ganz unten bei den Entwicklereinstellungen als „API-Schlüssel“. Er bleibt in diesem Browser und geht nur an Intervals.icu.</p>
-        <label class="note" for="key">API-Schlüssel</label>
+        <p>Damit kannst du Fahrten an Intervals.icu senden. Den Schlüssel findest du in Intervals.icu in den Einstellungen,
+          fast ganz unten bei den Entwicklereinstellungen als „API-Schlüssel“.
+          <a href="https://intervals.icu/settings" target="_blank" rel="noopener noreferrer">Einstellungen öffnen</a></p>
+        <label for="key">API-Schlüssel</label>
         <input id="key" type="password" autocomplete="off" required>
-        <button class="secondary" type="submit">Schlüssel speichern</button>
+        <button type="submit">Verbinden</button>
+        <p class="note">Der Schlüssel wird nur in diesem Browser gespeichert und nur an Intervals.icu gesendet.</p>
       </form>
-      <button id="key-remove" class="secondary" type="button" hidden>Schlüssel entfernen</button>
+      <div id="key-options" hidden>
+        <label class="check"><input id="auto-send" type="checkbox" autocomplete="off"> Fahrten ab 1 Minute nach dem Beenden automatisch senden</label>
+        <p class="note">Lass das aus, wenn dein Radcomputer dieselbe Fahrt aufzeichnet, sonst steht sie doppelt in Intervals.icu.</p>
+        <button id="key-remove" class="secondary" type="button">Schlüssel entfernen</button>
+      </div>
       <p id="key-message" class="message" role="status"></p>
     </section>
 
-    <section>
-      <label class="line">Ansicht
-        <select id="theme" autocomplete="off">
-          <option value="dark">Dunkel</option>
-          <option value="light">Hell</option>
-          <option value="auto">Wie das Gerät</option>
-        </select>
-      </label>
-    </section>
-
-    <section>
+    <section data-area="more">
       <details>
         <summary>Watt von Hand vorgeben</summary>
         <form id="power-form">
@@ -100,14 +117,21 @@
       </details>
     </section>
 
-    <section>
+    <section data-area="more">
       <details>
         <summary>Protokoll für die Fehlersuche</summary>
         <button id="copy" class="secondary" type="button">Protokoll kopieren</button>
         <pre id="log"></pre>
       </details>
     </section>
+    <button id="install" class="secondary" type="button" data-area="more" hidden>App installieren</button>
   </main>
+
+  <nav id="tabs" aria-label="Bereiche">
+    <button type="button" data-tab="training" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6M9 20V9M14 20V4M19 20v-9"/></svg><span>Training</span></button>
+    <button type="button" data-tab="rides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5M4 4v5h5M12 8v4.5l3 2"/></svg><span>Fahrten</span></button>
+    <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mehr</span></button>
+  </nav>
 
   <main class="ride">
     <p id="ride-name" class="ride-name"></p>
@@ -162,13 +186,13 @@
     <section class="stack">
       <h2>Exportieren (freiwillig)</h2>
       <button id="send" type="button">An Intervals.icu senden</button>
-      <p id="send-hint" class="note">Trage dafür zuerst auf der Startseite deinen Schlüssel für Intervals.icu ein.</p>
+      <p id="send-hint" class="note">Verbinde dafür zuerst Intervals.icu. Am Handy findest du das unter „Mehr“.</p>
       <button id="save-file" class="secondary" type="button">Als FIT-Datei speichern</button>
       <p class="note">Die FIT-Datei kannst du zum Beispiel auf der Webseite von Garmin Connect oder Strava hochladen.</p>
       <p id="sum-message" class="message" role="status"></p>
     </section>
     <div class="stack">
-      <button id="back" class="secondary" type="button">Zurück zur Startseite</button>
+      <button id="back" class="secondary" type="button">Zurück</button>
       <button id="delete" class="secondary" type="button">Fahrt löschen</button>
     </div>
   </main>

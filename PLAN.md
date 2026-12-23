@@ -29,6 +29,9 @@ Schritt 2 erst beginnen, wenn die Testseite am echten Kickr zuverlässig läuft.
 - Eigenes Projekt, der Workout-Planer bleibt unberührt. Später eventuell zusammenführen.
 - Intervals.icu ist freiwillig. FTP und Pulswerte lassen sich in der App eintragen.
 - Nur Watt-Trainings. Dazu eventuell der ungefähre Pulsbereich als Orientierung, nicht bei kurzen Blöcken.
-- Dunkle Ansicht ist Standard (Wunsch des Nutzers), hell und „wie das Gerät“ sind wählbar.
+- Design und Ansicht wie im Workout-Planer wählbar, Standard ist Glas und dunkel (Wunsch des Nutzers). Bereiche am Handy: Training, Fahrten, Mehr.
+- Automatisches Senden an Intervals.icu ist wählbar und zuerst aus, weil ein Radcomputer dieselbe Fahrt aufzeichnen könnte.
+- Intervals.icu läuft über den API-Schlüssel. Eine Anmeldung (OAuth mit PKCE als „public client“) ginge ohne eigenen Server,
+  dafür muss der Nutzer die App bei Intervals.icu anmelden und freigeben lassen.
 - Hinweis in der App: während der Fahrt offen lassen.
 - Echte App für Android oder iPhone erst später, falls genug Interesse da ist.
