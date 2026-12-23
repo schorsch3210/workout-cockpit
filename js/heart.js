@@ -14,18 +14,30 @@ export function parseHeartRate(view) {
 }
 
 // onState: 'getrennt' | 'verbindet' | 'verbunden' | 'sucht'
-export function createHeart({ bluetooth, onData, onState, log, retryDelays = [1000, 2000, 3000, 5000, 5000, 5000, 10000, 10000], connectTimeout = 15000 }) {
+// onSilent: verbunden, aber es kommen keine Werte. Typisch für Polar-Gurte im sicheren Modus.
+export function createHeart({ bluetooth, onData, onState, onSilent = () => {}, log, silentAfter = 8000, retryDelays = [1000, 2000, 3000, 5000, 5000, 5000, 10000, 10000], connectTimeout = 15000 }) {
   let device = null;
   let active = false; // Verbindung steht
   let closing = false;
 
-  const handleData = (e) => onData(parseHeartRate(e.target.value));
+  let silentTimer;
+
+  const handleData = (e) => {
+    clearTimeout(silentTimer);
+    onData(parseHeartRate(e.target.value));
+  };
 
   async function open() {
     const server = await withTimeout(device.gatt.connect(), connectTimeout, 'Der Pulsgurt ist nicht erreichbar.');
     const service = await server.getPrimaryService(SERVICE);
     const point = await service.getCharacteristic(MEASUREMENT);
     point.addEventListener('characteristicvaluechanged', handleData);
+    clearTimeout(silentTimer);
+    silentTimer = setTimeout(() => {
+      if (!active) return;
+      log('Pulsgurt: verbunden, sendet aber keine Werte');
+      onSilent();
+    }, silentAfter);
     await point.startNotifications();
     active = true;
   }
@@ -33,6 +45,7 @@ export function createHeart({ bluetooth, onData, onState, log, retryDelays = [10
   async function handleLost() {
     if (!active) return; // Abbruch während des Verbindens behandelt der Aufrufer
     active = false;
+    clearTimeout(silentTimer);
     if (closing) return;
     log('Pulsgurt: Verbindung abgebrochen');
     onState('sucht');
@@ -77,6 +90,7 @@ export function createHeart({ bluetooth, onData, onState, log, retryDelays = [10
     disconnect() {
       closing = true;
       active = false;
+      clearTimeout(silentTimer);
       device?.gatt.disconnect();
       onState('getrennt');
     },

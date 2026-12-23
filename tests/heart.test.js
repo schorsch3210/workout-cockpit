@@ -38,3 +38,15 @@ test('bleibt nach dem Trennen getrennt', async () => {
   assert.equal(h.states.at(-1), 'getrennt');
   assert.equal(h.device.gatt.connected, false);
 });
+test('meldet, wenn der Gurt verbunden ist, aber keine Werte sendet', async () => {
+  for (const sends of [false, true]) {
+    const fake = fakeHeart();
+    let silent = 0;
+    const heart = createHeart({ bluetooth: fake.bluetooth, onData: () => {}, onState: () => {}, onSilent: () => { silent += 1; }, log: () => {}, silentAfter: 20 });
+    await heart.connect();
+    if (sends) fake.beat([0, 120]);
+    await wait(50);
+    assert.equal(silent, sends ? 0 : 1);
+    heart.disconnect();
+  }
+});

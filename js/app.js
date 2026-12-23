@@ -59,23 +59,26 @@ function showData(data) {
   }
 }
 
+const SILENT = 'Der Gurt ist verbunden, sendet aber keinen Puls. Bei Polar-Gurten: in der App Polar Flow die neueste Firmware installieren und dort den sicheren Modus (verschlüsseltes Bluetooth) ausschalten.';
+let heartSilent = false;
 function showHeartState(next, text = '') {
   $('heart-state').textContent = next === 'sucht' ? 'Verbindung weg, suche den Pulsgurt …' : STATES[next];
   $('heart-state').className = next === 'verbunden' ? 'good' : next === 'sucht' ? 'bad' : '';
   $('heart-connect').hidden = next !== 'getrennt';
   $('heart-disconnect').hidden = next === 'getrennt' || next === 'verbindet';
   if (next !== 'verbunden') $('heart').textContent = '–';
-  $('heart-message').textContent = text;
+  $('heart-message').textContent = text || (heartSilent ? SILENT : ''); // bleibt stehen, bis Werte kommen
 }
 function showHeart({ bpm, contact }) {
   lastHeart = Date.now();
+  heartSilent = false;
   const valid = bpm > 0 && contact !== false;
   if (valid && !seen.heart) { seen.heart = true; log(`Erster Puls: ${bpm}`); }
   $('heart').textContent = valid ? bpm : '–';
   $('heart-message').textContent = valid ? '' : 'Kein Hautkontakt. Elektroden befeuchten und Gurt enger stellen.';
 }
 
-const heart = createHeart({ bluetooth: navigator.bluetooth, onData: showHeart, onState: showHeartState, log });
+const heart = createHeart({ bluetooth: navigator.bluetooth, onData: showHeart, onState: showHeartState, onSilent: () => { heartSilent = true; showHeartState('verbunden'); }, log });
 const trainer = createTrainer({ bluetooth: navigator.bluetooth, onData: showData, onState: showState, log });
 
 async function run(action) {
@@ -109,6 +112,7 @@ $('connect').addEventListener('click', () => run(async () => {
   message('Verbunden. Tritt locker los, dann erscheinen die Werte.', 'good');
 }));
 $('heart-connect').addEventListener('click', async () => {
+  heartSilent = false;
   $('heart-message').textContent = '';
   try {
     $('heart-device').textContent = (await heart.connect()) || 'Pulsgurt';
@@ -117,7 +121,7 @@ $('heart-connect').addEventListener('click', async () => {
     $('heart-message').textContent = e.name === 'NotFoundError' ? 'Kein Gurt ausgewählt.' : e.message;
   }
 });
-$('heart-disconnect').addEventListener('click', () => heart.disconnect());
+$('heart-disconnect').addEventListener('click', () => { heartSilent = false; heart.disconnect(); });
 $('disconnect').addEventListener('click', () => run(async () => { await trainer.disconnect(); message('Getrennt.'); }));
 $('power-form').addEventListener('submit', (e) => { e.preventDefault(); run(send); });
 $('less').addEventListener('click', () => step(-10));
