@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Workout-Cockpit: Testseite</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Workout-Cockpit</h1>
+      <p>Radtrainings direkt auf dem Smarttrainer fahren · Testseite</p>
+    </header>
+
+    <section>
+      <h2 id="device">Trainer</h2>
+      <p id="state" role="status"></p>
+      <p class="note">Lass diese Seite während der Fahrt offen und sichtbar, sonst kann die Steuerung stehen bleiben. Trenne vorher ROAM, Zwift und die Wahoo-App vom Trainer.</p>
+      <button id="connect" type="button">Trainer verbinden</button>
+      <button id="disconnect" class="secondary" type="button" hidden>Trennen</button>
+      <p id="message" class="message" role="status"></p>
+    </section>
+
+    <section>
+      <dl class="values">
+        <div class="big"><dt>Watt</dt><dd id="power">–</dd></div>
+        <div><dt>Trittfrequenz (U/min)</dt><dd id="cadence">–</dd></div>
+        <div><dt>Tempo (km/h)</dt><dd id="speed">–</dd></div>
+        <div><dt>Vorgabe</dt><dd id="target">keine</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <form id="power-form">
+        <fieldset id="control">
+          <legend>Watt vorgeben</legend>
+          <div class="row">
+            <button id="less" class="secondary" type="button" aria-label="10 Watt weniger">−10</button>
+            <input id="watts" type="number" inputmode="numeric" min="50" max="400" step="1" value="100" aria-label="Watt" required>
+            <button id="more" class="secondary" type="button" aria-label="10 Watt mehr">+10</button>
+          </div>
+          <button type="submit">Vorgeben</button>
+          <button id="release" class="secondary" type="button">Vorgabe beenden</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <section>
+      <details>
+        <summary>Protokoll für die Fehlersuche</summary>
+        <button id="copy" class="secondary" type="button">Protokoll kopieren</button>
+        <pre id="log"></pre>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

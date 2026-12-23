@@ -1,0 +1,24 @@
+# Workout-Cockpit
+
+Web-App, um Radtrainings direkt auf dem Smarttrainer zu fahren (Bluetooth, ohne Radcomputer).
+Schwesterprojekt vom Workout-Planer (Nachbarordner `APP_Intervals.icu_Training`). Der Planer bleibt
+unberührt. Schritte und Entscheidungen: `PLAN.md`.
+
+## Zusammenarbeit
+
+- Der Nutzer ist Anfänger: auf Deutsch antworten, einfach erklären. Oberfläche auf Deutsch (Schweizer „ss“).
+- Nach jedem funktionierenden Schritt testen und committen, Nachrichten auf Deutsch.
+- Vor dem Veröffentlichen fragen. Keine Schlüssel oder persönlichen Daten einchecken.
+
+## Technik
+
+- Reines HTML, CSS, JavaScript (ES-Module). Kein Framework, kein Build-Schritt, kein Server.
+- `js/ftms.js` (Bluetooth-Daten umrechnen, rein), `js/trainer.js` (Verbindung und Befehle), `js/app.js` (Oberfläche).
+- `tests/fake.js` stellt einen Trainer nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.
+- Vorgaben nur in Watt (ERG-Modus). Puls ist höchstens eine Anzeige.
+- Beim Fahren muss die App offen und sichtbar sein, darauf in der App hinweisen.
+
+## Befehle
+
+- Starten: `start.bat` oder `node scripts/server.mjs`, dann http://localhost:5174
+- Tests: `node --test`
