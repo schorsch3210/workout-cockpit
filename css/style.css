@@ -1,7 +1,8 @@
 /* Aussehen wie das Design „Glas“ im Workout-Planer. */
 @font-face { font-family: Manrope; src: url(../fonts/manrope.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+[data-mode=dark] { color-scheme: dark; }
+[data-mode=light] { color-scheme: light; }
 :root {
-  color-scheme: light dark;
   --glass: light-dark(rgb(255 255 255 / .68), rgb(20 23 28 / .58));
   --text: light-dark(#14202b, #ffffff);
   --muted: light-dark(#2c3a48, #ffffffd0);
@@ -17,9 +18,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; color: var(--text); font: 1rem/1.5 Manrope, system-ui, sans-serif; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; will-change: transform; background: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .35)), url(../images/berge-hell.jpg) center / cover; }
-@media (prefers-color-scheme: dark) {
-  body::before { background: linear-gradient(rgb(8 13 20 / .55), rgb(8 13 20 / .3) 45%, rgb(8 13 20 / .5)), url(../images/berge-dunkel.jpg) center / cover; }
-}
+[data-mode=dark] body::before { background: linear-gradient(rgb(8 13 20 / .55), rgb(8 13 20 / .3) 45%, rgb(8 13 20 / .5)), url(../images/berge-dunkel.jpg) center / cover; }
 main { max-width: 40rem; margin: 0 auto; padding: 1.25rem .75rem 3rem; }
 header { padding: 0 .4rem .8rem; }
 h1 { font-size: 1.3rem; font-weight: 600; margin: 0; }
@@ -55,7 +54,7 @@ option, optgroup { color: #14202b; background: #fff; }
 .profile svg { display: block; }
 
 /* Ansichten */
-[data-view=setup] .ride, [data-view=ride] .setup { display: none; }
+body:not([data-view=setup]) .setup, body:not([data-view=ride]) .ride, body:not([data-view=summary]) .summary { display: none; }
 .ride section { padding: 1rem 1.15rem; }
 .ride-name { margin: 0 .4rem .6rem; font-weight: 600; }
 .part { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.15rem; font-weight: 500; }
@@ -77,6 +76,20 @@ dd { margin: 0; font-size: 2rem; font-weight: 300; letter-spacing: -.03em; line-
 .ride > div button.secondary, #finish { background: var(--glass); }
 .factor { display: grid; margin: 0; text-align: center; font-weight: 600; line-height: 1.2; }
 .factor small { font-weight: 400; }
+
+/* Gespeicherte Fahrten */
+#rides { display: grid; gap: .6rem; max-height: 24rem; margin: .6rem 0 0; padding: 0; overflow: auto; list-style: none; }
+.ride-item { display: grid; border-radius: 1.2rem; text-align: left; }
+.ride-item span { font-size: .85rem; font-weight: 400; }
+.summary .main dd { font-size: 2.6rem; }
+.summary dd { font-size: 1.7rem; }
+.stack { display: grid; gap: .7rem; }
+.stack p { margin: 0; }
+.summary > div button.secondary { background: var(--glass); }
+#key-form { display: grid; gap: .5rem; }
+#key-form p { margin: 0; }
+.line { display: grid; grid-template-columns: 1fr 1fr; align-items: center; font-weight: 600; }
+.line select { font-size: 1.05rem; min-height: 3rem; }
 
 /* Trainingsprofil */
 .bar { fill: var(--zone); rx: 3px; }

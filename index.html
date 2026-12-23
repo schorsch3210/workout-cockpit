@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src https://intervals.icu; base-uri 'none'; form-action 'none'">
   <title>Workout-Cockpit: Radtrainings auf dem Smarttrainer fahren</title>
-  <meta name="theme-color" content="#cfdeec" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#141a26" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#141a26">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body data-view="setup">
@@ -50,11 +50,41 @@
     </section>
 
     <section>
+      <h2>Meine Fahrten</h2>
+      <p id="rides-empty" class="note">Noch keine Fahrt. Jede Fahrt wird automatisch auf diesem Gerät gespeichert.</p>
+      <ul id="rides"></ul>
+    </section>
+
+    <section>
       <h2 id="heart-device">Pulsgurt (freiwillig)</h2>
       <p><span id="heart-state" role="status"></span> <span id="heart-now" class="note"></span></p>
       <button id="heart-connect" class="secondary" type="button">Pulsgurt verbinden</button>
       <button id="heart-disconnect" class="secondary" type="button" hidden>Trennen</button>
       <p id="heart-message" class="message" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Intervals.icu (freiwillig)</h2>
+      <p><span id="key-state" role="status"></span></p>
+      <button id="key-planner" class="secondary" type="button" hidden>Schlüssel vom Workout-Planer übernehmen</button>
+      <form id="key-form">
+        <p class="note">Damit kannst du Fahrten an Intervals.icu senden. Den Schlüssel findest du dort in den Einstellungen, fast ganz unten bei den Entwicklereinstellungen als „API-Schlüssel“. Er bleibt in diesem Browser und geht nur an Intervals.icu.</p>
+        <label class="note" for="key">API-Schlüssel</label>
+        <input id="key" type="password" autocomplete="off" required>
+        <button class="secondary" type="submit">Schlüssel speichern</button>
+      </form>
+      <button id="key-remove" class="secondary" type="button" hidden>Schlüssel entfernen</button>
+      <p id="key-message" class="message" role="status"></p>
+    </section>
+
+    <section>
+      <label class="line">Ansicht
+        <select id="theme" autocomplete="off">
+          <option value="dark">Dunkel</option>
+          <option value="light">Hell</option>
+          <option value="auto">Wie das Gerät</option>
+        </select>
+      </label>
     </section>
 
     <section>
@@ -85,6 +115,7 @@
       <p id="part" class="part"></p>
       <p id="part-left" class="part-left" aria-label="Restzeit im Block"></p>
       <p id="ride-state" class="ride-state" role="status"></p>
+      <p id="save-warning" class="bad" role="status" hidden>Die Fahrt lässt sich gerade nicht speichern.</p>
       <button id="reconnect" type="button" hidden>Trainer verbinden</button>
       <dl class="values">
         <div class="main"><dt>Watt</dt><dd id="power">–</dd></div>
@@ -114,6 +145,32 @@
       </div>
     </div>
     <button id="finish" class="secondary" type="button">Beenden</button>
+  </main>
+
+  <main class="summary">
+    <section>
+      <h2 id="sum-name"></h2>
+      <p id="sum-date" class="note"></p>
+      <dl class="values">
+        <div class="main"><dt>Dauer</dt><dd id="sum-time"></dd></div>
+        <div class="main"><dt>Durchschnitt</dt><dd id="sum-power"></dd></div>
+        <div><dt>Trittfrequenz</dt><dd id="sum-cadence"></dd></div>
+        <div><dt>Puls</dt><dd id="sum-heart"></dd></div>
+      </dl>
+      <p class="note hint">Pausen zählen nicht mit. Die Trittfrequenz gilt für die Zeit, in der du getreten hast.</p>
+    </section>
+    <section class="stack">
+      <h2>Exportieren (freiwillig)</h2>
+      <button id="send" type="button">An Intervals.icu senden</button>
+      <p id="send-hint" class="note">Trage dafür zuerst auf der Startseite deinen Schlüssel für Intervals.icu ein.</p>
+      <button id="save-file" class="secondary" type="button">Als FIT-Datei speichern</button>
+      <p class="note">Die FIT-Datei kannst du zum Beispiel auf der Webseite von Garmin Connect oder Strava hochladen.</p>
+      <p id="sum-message" class="message" role="status"></p>
+    </section>
+    <div class="stack">
+      <button id="back" class="secondary" type="button">Zurück zur Startseite</button>
+      <button id="delete" class="secondary" type="button">Fahrt löschen</button>
+    </div>
   </main>
 </body>
 </html>

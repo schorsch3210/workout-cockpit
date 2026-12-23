@@ -1,0 +1,149 @@
+// Oberfläche für gespeicherte Fahrten: Liste, Zusammenfassung, Export und Schlüssel für Intervals.icu.
+import { deleteRide, getRide, listRides, readPoints, updateRide } from './db.js';
+import { h } from './dom.js';
+import { encodeFit } from './fit.js';
+import { checkKey, loadKey, plannerKey, removeKey, saveKey, uploadRide } from './intervals.js';
+import { clock } from './ride.js';
+
+const $ = (id) => document.getElementById(id);
+const STATUS = { offen: 'Abgebrochen', fertig: 'Ganz gefahren', beendet: 'Vorzeitig beendet' };
+const date = (id) => new Date(id).toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const value = (number, unit) => (number === null ? '–' : `${number} ${unit}`);
+
+function fileName(id) {
+  const d = new Date(id);
+  const two = (n) => String(n).padStart(2, '0');
+  return `cockpit-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.fit`;
+}
+
+export function initRides({ setView, onBack, log }) {
+  let ride = null;
+  let deleteAsked = 0;
+  let sending = false;
+
+  function say(id, text, kind = '') {
+    $(id).textContent = text;
+    $(id).className = `message ${kind}`;
+  }
+
+  async function refresh() {
+    try {
+      const rides = await listRides();
+      $('rides').replaceChildren(...rides.map((r) => h('li', {}, h('button', { type: 'button', class: 'secondary ride-item', onclick: () => open(r.id) },
+        h('strong', {}, r.name),
+        h('span', {}, `${date(r.id)} · ${clock(r.seconds)} · ${value(r.power, 'W')}${r.status === 'offen' ? ' · abgebrochen' : ''}`)))));
+      $('rides-empty').hidden = rides.length > 0;
+    } catch (e) {
+      log(`Fahrten laden: ${e.message}`);
+      $('rides-empty').hidden = false;
+      $('rides-empty').textContent = 'Die gespeicherten Fahrten lassen sich nicht laden.';
+    }
+  }
+
+  function showSend() {
+    const key = loadKey();
+    $('send').disabled = sending || !key || Boolean(ride.intervalsId);
+    $('send').textContent = sending ? 'Sende …' : ride.intervalsId ? 'Ist in Intervals.icu' : 'An Intervals.icu senden';
+    $('send-hint').hidden = Boolean(key) || Boolean(ride.intervalsId);
+  }
+
+  async function open(id) {
+    ride = await getRide(id);
+    if (!ride) return back();
+    deleteAsked = 0;
+    $('sum-name').textContent = ride.name;
+    $('sum-date').textContent = `${date(ride.id)} · ${STATUS[ride.status]}`;
+    $('sum-time').textContent = clock(ride.seconds);
+    $('sum-power').textContent = value(ride.power, 'W');
+    $('sum-cadence').textContent = value(ride.cadence, 'U/min');
+    $('sum-heart').textContent = value(ride.heart, 'bpm');
+    $('sum-heart').parentElement.hidden = ride.heart === null;
+    $('delete').textContent = 'Fahrt löschen';
+    say('sum-message', '');
+    showSend();
+    setView('summary');
+  }
+  function back() {
+    ride = null;
+    setView('setup');
+    onBack();
+    return refresh();
+  }
+
+  const makeFile = async (r) => encodeFit({ points: await readPoints(r.id), ftp: r.ftp, zoneOffset: -new Date(r.id).getTimezoneOffset() });
+
+  async function attempt(action) {
+    try {
+      await action();
+    } catch (e) {
+      log(`Fahrt: ${e.message}`);
+      say('sum-message', e.message, 'bad');
+    }
+  }
+
+  $('back').addEventListener('click', back);
+  $('save-file').addEventListener('click', () => attempt(async () => {
+    const url = URL.createObjectURL(new Blob([await makeFile(ride)], { type: 'application/octet-stream' }));
+    h('a', { href: url, download: fileName(ride.id) }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    say('sum-message', 'Die Datei liegt bei deinen Downloads.', 'good');
+  }));
+  $('send').addEventListener('click', () => attempt(async () => {
+    if (sending) return;
+    const sent = ride; // man kann währenddessen eine andere Fahrt öffnen
+    sending = true;
+    showSend();
+    try {
+      sent.intervalsId = (await uploadRide(loadKey(), { name: sent.name, bytes: await makeFile(sent), fileName: fileName(sent.id) })) ?? 'ja';
+      await updateRide(sent);
+      if (ride === sent) say('sum-message', 'Die Fahrt ist in Intervals.icu.', 'good');
+    } finally {
+      sending = false;
+      if (ride) showSend();
+    }
+  }));
+  $('delete').addEventListener('click', () => attempt(async () => {
+    if (Date.now() - deleteAsked > 4000) {
+      deleteAsked = Date.now();
+      $('delete').textContent = 'Wirklich löschen?';
+      setTimeout(() => { $('delete').textContent = 'Fahrt löschen'; }, 4000);
+      return;
+    }
+    await deleteRide(ride.id);
+    await back();
+  }));
+
+  // --- Schlüssel ---
+
+  function showKey() {
+    const key = loadKey();
+    $('key-form').hidden = Boolean(key);
+    $('key-remove').hidden = !key;
+    $('key-planner').hidden = Boolean(key) || !plannerKey();
+    $('key-state').textContent = key ? 'Verbunden' : 'Nicht verbunden';
+    $('key-state').className = key ? 'good' : '';
+  }
+  async function useKey(key) {
+    say('key-message', 'Prüfe den Schlüssel …');
+    try {
+      await checkKey(key);
+      saveKey(key);
+      $('key').value = '';
+      say('key-message', '');
+    } catch (e) {
+      say('key-message', e.message, 'bad');
+    }
+    showKey();
+  }
+  $('key-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const key = $('key').value.trim();
+    if (key) useKey(key);
+  });
+  $('key-planner').addEventListener('click', () => useKey(plannerKey()));
+  $('key-remove').addEventListener('click', () => { removeKey(); say('key-message', ''); showKey(); });
+
+  showKey();
+  refresh();
+  return { open };
+}

@@ -12,8 +12,13 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
 - [x] **2. Trainingsansicht:** Start, Pause, aktueller Block, Restzeit, Soll- und Ist-Watt, nächster Block.
   Am echten Kickr Core getestet, laut Nutzer „super“ (23.12.2026).
   Regeln: Die Zeit läuft nur beim Treten. Steht sie, gibt die App 50 W vor. Rampen steigen fliessend.
-- [ ] **3. Aufzeichnung:** Fahrt auf dem Gerät speichern, auch nach einem Abbruch.
-- [ ] **4. Export (freiwillig):** Datei für Strava, Garmin Connect oder Intervals.icu.
+- [x] **3. Aufzeichnung:** Fahrt auf dem Gerät speichern, auch nach einem Abbruch. Zusammenfassung und Liste „Meine Fahrten“.
+  Mit nachgestelltem Trainer geprüft, Test am echten Kickr steht aus.
+  Regeln: Ein Messpunkt pro gefahrener Sekunde, gespeichert alle 5 s. Pausen zählen nicht, Rollen zählt als 0 W.
+- [x] **4. Export (freiwillig):** Senden an Intervals.icu und FIT-Datei für Garmin Connect, Strava und andere.
+  FIT-Datei mit dem Garmin-SDK geprüft, echtes Senden steht aus.
+  Kein direktes Senden an Garmin (Zugang nur für Firmen), Wahoo oder Suunto (bräuchte Anmeldung über einen eigenen Server oder Partnerzugang).
+- [ ] **Später:** abgebrochenes Training an derselben Stelle fortsetzen.
 - [ ] **Später: Pulsgurt.** Polar H10 mit Firmware 4.3.2 und ausgeschaltetem sicheren Modus noch einmal testen.
 - [ ] **5. Trainings aus dem Workout-Planer übernehmen.**
 
@@ -24,5 +29,6 @@ Schritt 2 erst beginnen, wenn die Testseite am echten Kickr zuverlässig läuft.
 - Eigenes Projekt, der Workout-Planer bleibt unberührt. Später eventuell zusammenführen.
 - Intervals.icu ist freiwillig. FTP und Pulswerte lassen sich in der App eintragen.
 - Nur Watt-Trainings. Dazu eventuell der ungefähre Pulsbereich als Orientierung, nicht bei kurzen Blöcken.
+- Dunkle Ansicht ist Standard (Wunsch des Nutzers), hell und „wie das Gerät“ sind wählbar.
 - Hinweis in der App: während der Fahrt offen lassen.
 - Echte App für Android oder iPhone erst später, falls genug Interesse da ist.

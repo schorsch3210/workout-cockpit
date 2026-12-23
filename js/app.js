@@ -1,11 +1,14 @@
 // Oberfläche: Geräte verbinden, Training wählen, fahren.
+import { writeRide } from './db.js';
 import { createHeart } from './heart.js';
 import { h } from './dom.js';
 import { describeCadence, formatDuration, segments } from './edit.js';
 import { initInstall } from './install.js';
 import { estimateLoad, totalSeconds } from './model.js';
 import { drawProfile } from './profile.js';
+import { createRecording } from './record.js';
 import { clock, createRide, describePart, describeWatts, rideParts } from './ride.js';
+import { initRides } from './rides-ui.js';
 import { GROUPS, loadFtp, saveFtp, validFtp } from './store.js';
 import { createTrainer } from './trainer.js';
 
@@ -26,6 +29,9 @@ let lastData = 0;
 let lastPedal = -Infinity;
 let recentPower = []; // Messwerte der letzten drei Sekunden, damit die Anzeige ruhiger ist
 let lastHeart = 0;
+let cadence = null;     // letzte Trittfrequenz mit Zeitpunkt
+let bpm = null;         // letzter gültiger Puls
+let recording = null;
 let screenLock = null;
 let ftp = loadFtp();
 let ride = null;
@@ -78,12 +84,16 @@ function showData(data) {
   lastData = now;
   if (data.power > 0 || data.cadence > 0) lastPedal = now;
   if (data.power !== undefined) {
+    recording?.measurePower(data.power, now);
     recentPower = [...recentPower.filter((p) => now - p.at < 3000), { at: now, watts: data.power }];
     const mean = Math.round(recentPower.reduce((n, p) => n + p.watts, 0) / recentPower.length);
     $('power').textContent = mean;
     $('test-power').textContent = `${mean} W`;
   }
-  if (data.cadence !== undefined) $('cadence').textContent = Math.round(data.cadence);
+  if (data.cadence !== undefined) {
+    cadence = { value: data.cadence, at: now };
+    $('cadence').textContent = Math.round(data.cadence);
+  }
   for (const key of Object.keys(data)) {
     if (!seen[key]) { seen[key] = true; log(`Erster Messwert ${key}: ${data[key]}`); }
   }
@@ -103,12 +113,13 @@ function showBpm(text) {
   $('heart').textContent = text;
   $('heart-now').textContent = text === '–' ? '' : `${text} bpm`;
 }
-function showHeart({ bpm, contact }) {
+function showHeart({ bpm: beats, contact }) {
   lastHeart = Date.now();
   heartSilent = false;
-  const valid = bpm > 0 && contact !== false;
-  if (valid && !seen.heart) { seen.heart = true; log(`Erster Puls: ${bpm}`); }
-  showBpm(valid ? bpm : '–');
+  const valid = beats > 0 && contact !== false;
+  bpm = valid ? beats : null;
+  if (valid && !seen.heart) { seen.heart = true; log(`Erster Puls: ${beats}`); }
+  showBpm(valid ? beats : '–');
   $('heart-message').textContent = valid ? '' : 'Kein Hautkontakt. Elektroden befeuchten und Gurt enger stellen.';
 }
 
@@ -195,7 +206,7 @@ function showRide() {
   $('pause').textContent = ride.paused ? 'Weiter' : 'Pause';
   $('ride-buttons').hidden = done;
   $('reconnect').hidden = state !== 'getrennt' || done;
-  $('finish').textContent = done ? 'Zurück zur Auswahl' : finishAsked() ? 'Wirklich beenden?' : 'Beenden';
+  $('finish').textContent = done ? 'Zur Zusammenfassung' : finishAsked() ? 'Wirklich beenden?' : 'Beenden';
 }
 
 // Schickt die Watt nur, wenn sie sich geändert haben, und nie zwei Befehle gleichzeitig.
@@ -224,7 +235,14 @@ function tick() {
   if (now - lastHeart > 6000) showBpm('–');
   if (!ride) return;
   const before = ride.snapshot().state;
-  const { state: rideState, command } = ride.update({ now, lastPedal, connected: state === 'verbunden' });
+  const { state: rideState, command, goal } = ride.update({ now, lastPedal, connected: state === 'verbunden' });
+  recording.update({
+    now, goal,
+    riding: before === 'running',
+    cadence: cadence && now - cadence.at < 4000 ? cadence.value : null,
+    heart: now - lastHeart < 6000 ? bpm : null,
+  });
+  if (rideState === 'done') recording.finish('fertig');
   if (rideState !== before) log(`Training: ${RIDE_STATES[rideState] || 'läuft'}`);
   sendGoal(command);
   showRide();
@@ -240,6 +258,15 @@ function setView(view) {
 function start() {
   const workout = chosen();
   ride = createRide(rideParts(workout, ftp));
+  $('save-warning').hidden = true;
+  recording = createRecording({
+    name: workout.name, ftp, write: writeRide,
+    onSaved: (error) => {
+      if (error) log(`Speichern: ${error.message}`);
+      $('save-warning').hidden = !error;
+    },
+  });
+  navigator.storage?.persist?.().catch(() => {}); // bittet den Browser, die Fahrten nicht von sich aus zu löschen
   sent = undefined;
   askedAt = 0;
   lastPedal = -Infinity; // erst mit dem nächsten Tritt geht es los
@@ -252,15 +279,24 @@ function start() {
   tick();
 }
 async function finish() {
+  if (!ride) return;
   if (ride.snapshot().state !== 'done' && !finishAsked()) { askedAt = Date.now(); showRide(); return; }
+  const done = recording;
+  done.finish('beendet'); // eine ganz gefahrene Fahrt bleibt „fertig“
   ride = null;
+  recording = null;
   askedAt = 0;
-  setView('setup');
-  showWorkout();
+  await done.flush();
+  if (done.id && $('save-warning').hidden) await rides.open(done.id);
+  else { setView('setup'); showWorkout(); }
   if (state === 'getrennt') screenLock?.release();
   else await run(() => trainer.release());
   sent = null;
 }
+
+const rides = initRides({ setView, onBack: showWorkout, log });
+window.addEventListener('pagehide', () => recording?.flush());
+document.addEventListener('visibilitychange', () => { if (document.hidden) recording?.flush(); });
 
 // --- Knöpfe -----------------------------------------------------------------
 
