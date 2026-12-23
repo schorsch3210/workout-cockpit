@@ -22,7 +22,9 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
 - [ ] **Später: App bei Intervals.icu registrieren** (https://intervals.icu/oauth/apply), als „public client“ mit der Rücksprungadresse
   https://schorsch3210.github.io/workout-cockpit/ . Dann Client-ID eintragen und die Anmeldung echt testen.
 - [ ] **iPhone und iPad:** Dort fehlt Web Bluetooth. Prüfen, ob die Browser „Bluefy“ oder „WebBLE“ genügen, sonst echte App.
-- [ ] **FTP unbekannt:** Hilfe für Leute, die ihren FTP nicht kennen.
+- [x] **FTP unbekannt:** Startwert aus Gewicht und Trainingsstand (1,5 / 2 / 2,5 W pro kg), Frage nach Fahrten ab 10 min
+  (höchstens 15 % Änderung, nur mit Zustimmung) und Stufentest (jede Minute 6 % mehr, FTP = 75 % der besten Minute).
+  Mit nachgestelltem Trainer geprüft, Test am echten Kickr steht aus.
 - [ ] **Später: Pulsgurt.** Polar H10 mit Firmware 4.3.2 und ausgeschaltetem sicheren Modus noch einmal testen.
 - [ ] **5. Trainings aus dem Workout-Planer übernehmen.**
 

@@ -1,5 +1,6 @@
 // Einstellungen und Trainingsauswahl.
 import { repeat, ramp, step } from './model.js';
+import { RAMP_TEST } from './ftp.js';
 import { TEMPLATES, buildTemplate } from './templates.js';
 
 const FTP_KEY = 'cockpit-ftp';
@@ -23,5 +24,6 @@ const TEST = {
 // Gruppen für die Auswahlliste
 export const GROUPS = [
   { name: 'Zum Ausprobieren', workouts: [TEST] },
+  { name: 'FTP bestimmen', workouts: [RAMP_TEST] },
   ...TEMPLATES.map((t) => ({ name: t.name, workouts: t.variants.map((v) => buildTemplate(t, v, { target: 'POWER', unit: '%' })) })),
 ];

@@ -48,7 +48,28 @@
         </label>
       </div>
       <p id="ftp-message" class="message bad" role="status"></p>
+      <details id="ftp-help">
+        <summary>Ich kenne meinen FTP nicht</summary>
+        <form id="ftp-form">
+          <p class="note">Der FTP ist die Leistung, die du etwa eine Stunde durchhältst. Danach richten sich alle Trainings.</p>
+          <label for="weight">Dein Gewicht (kg)</label>
+          <input id="weight" type="text" inputmode="decimal" maxlength="5" autocomplete="off" required>
+          <fieldset class="segments">
+            <legend>Wie oft fährst du Rad?</legend>
+            <label><input type="radio" name="level" value="new" autocomplete="off" checked><span>Selten</span></label>
+            <label><input type="radio" name="level" value="some" autocomplete="off"><span>Ab und zu</span></label>
+            <label><input type="radio" name="level" value="regular" autocomplete="off"><span>Jede Woche</span></label>
+          </fieldset>
+          <button type="submit">Startwert eintragen</button>
+          <p id="estimate" class="message" role="status"></p>
+          <p class="note">Dein Gewicht wird nicht gespeichert. Genauer geht es später mit dem „Stufentest“ in der Trainingsliste.</p>
+        </form>
+      </details>
       <p id="facts" class="facts"></p>
+      <div id="test-note" hidden>
+        <p>Nach 5 Minuten Einfahren wird es jede Minute schwerer. Fahr, bis du nicht mehr kannst, und tippe dann auf „Ich kann nicht mehr“. Daraus berechnet das Cockpit deinen FTP.</p>
+        <p class="note"><strong>Der Test ist sehr anstrengend.</strong> Mach ihn nur gesund und ausgeruht. Hör sofort auf bei Schmerzen, Schwindel oder Atemnot. Mit einer Erkrankung oder nach langer Pause frag vorher deinen Arzt oder deine Ärztin.</p>
+      </div>
       <div id="preview" class="profile"></div>
       <p id="preview-info" class="bar-info"></p>
       <button id="start" type="button">Training starten</button>
@@ -170,7 +191,7 @@
         <button id="pause" type="button">Pause</button>
         <button id="skip" class="secondary" type="button" aria-label="Block überspringen">Überspringen</button>
       </div>
-      <div class="row three">
+      <div id="change" class="row three">
         <button id="easier" class="secondary" type="button" aria-label="5 Prozent leichter">−5 %</button>
         <p class="factor"><span id="factor">100 %</span><small>Intensität</small></p>
         <button id="harder" class="secondary" type="button" aria-label="5 Prozent härter">+5 %</button>
@@ -190,6 +211,16 @@
         <div><dt>Puls</dt><dd id="sum-heart"></dd></div>
       </dl>
       <p class="note hint">Pausen zählen nicht mit. Die Trittfrequenz gilt für die Zeit, in der du getreten hast.</p>
+    </section>
+    <section id="ftp-after" class="stack" hidden>
+      <h2 id="ftp-title"></h2>
+      <p id="ftp-text" role="status"></p>
+      <div id="feel" class="row three">
+        <button class="secondary" type="button" data-feel="easy">Zu leicht</button>
+        <button class="secondary" type="button" data-feel="right">Passend</button>
+        <button class="secondary" type="button" data-feel="hard">Zu schwer</button>
+      </div>
+      <button id="ftp-apply" type="button" hidden></button>
     </section>
     <section class="stack">
       <h2>Exportieren (freiwillig)</h2>

@@ -82,6 +82,10 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .stack p { margin: 0; }
 
 #login { margin-bottom: .8rem; }
+#ftp-help { margin-top: .8rem; }
+#pause:has(+ [hidden]) { grid-column: 1 / -1; }
+#feel { margin: 0; }
+#feel button { padding-inline: .3rem; }
 
 /* --- Trainingsprofil --- */
 .bar { fill: var(--zone); }

@@ -1,5 +1,6 @@
 // Oberfläche: Geräte verbinden, Training wählen, fahren.
 import { writeRide } from './db.js';
+import { initFtp } from './ftp-ui.js';
 import { createHeart } from './heart.js';
 import { h } from './dom.js';
 import { describeCadence, formatDuration, segments } from './edit.js';
@@ -171,14 +172,15 @@ function draw(id, workout) {
   $(id).replaceChildren(drawProfile(segments(workout, rider), { width, target: 'POWER', reference: ftp ? `${ftp} W` : undefined, onHover: showBar, onSelect: showBar }));
 }
 function updateStart() {
-  const why = !ftp ? 'Trage zuerst deinen FTP ein.' : state !== 'verbunden' ? 'Verbinde zuerst den Trainer.' : '';
+  const why = !ftp ? 'Trage zuerst deinen FTP ein oder lass ihn schätzen.' : state !== 'verbunden' ? 'Verbinde zuerst den Trainer.' : '';
   $('start').disabled = Boolean(why);
   $('start-hint').textContent = why;
 }
 function showWorkout() {
   const workout = chosen();
   const load = estimateLoad(workout, ftp);
-  $('facts').textContent = `${formatDuration(totalSeconds(workout))} · Belastung ${load.tss} TSS · Intensität ${load.intensity} %`;
+  $('test-note').hidden = !workout.test;
+  $('facts').textContent = workout.test ? 'Dauer: meist 15 bis 25 min' : `${formatDuration(totalSeconds(workout))} · Belastung ${load.tss} TSS · Intensität ${load.intensity} %`;
   $('preview-info').textContent = BAR_HINT;
   draw('preview', workout);
   updateStart();
@@ -186,12 +188,16 @@ function showWorkout() {
 
 // --- Fahren -----------------------------------------------------------------
 
+// Läuft gerade eine Stufe im Stufentest? Dann genügt zum Beenden ein Tippen.
+const isTesting = (now) => Boolean(chosen().test) && now.index > 0 && now.state !== 'done';
+
 function showRide() {
   const now = ride.snapshot();
   const { part, next } = now;
   const done = now.state === 'done';
   const percent = Math.round(now.factor * 100);
-  $('ride-state').textContent = now.state === 'lost' && state === 'sucht' ? STATES.sucht : RIDE_STATES[now.state];
+  const testing = isTesting(now);
+  $('ride-state').textContent = now.state === 'lost' && state === 'sucht' ? STATES.sucht : testing && now.state === 'waiting' ? 'Fertig? Dann tippe unten auf den Knopf.' : RIDE_STATES[now.state];
   $('ride-state').className = `ride-state ${now.state === 'lost' ? 'bad' : 'good'}`;
   $('part').textContent = done ? 'Training beendet' : part.round ? `${part.label} · ${part.round}` : part.label;
   $('part').className = `part zone-${part.zone}`;
@@ -200,13 +206,14 @@ function showRide() {
   $('goal-label').textContent = `Soll-Watt (Zone ${part.zone})`;
   $('cadence-label').textContent = part.cadence && !done ? `Trittfrequenz (Ziel ${describeCadence(part)})` : 'Trittfrequenz (U/min)';
   $('next').textContent = done ? '' : next ? `Danach: ${describePart(next, now.factor)}` : 'Danach: fertig';
-  $('total').textContent = `${clock(Math.floor(now.elapsed))} von ${clock(now.total)} · noch ${clock(now.left)}`;
+  $('total').textContent = chosen().test ? `Gefahren: ${clock(Math.floor(now.elapsed))}` : `${clock(Math.floor(now.elapsed))} von ${clock(now.total)} · noch ${clock(now.left)}`;
   $('progress').style.width = `${(now.elapsed / now.total) * 100}%`;
   $('factor').textContent = `${percent} %`;
   $('pause').textContent = ride.paused ? 'Weiter' : 'Pause';
   $('ride-buttons').hidden = done;
+  for (const id of ['skip', 'change']) $(id).hidden = Boolean(chosen().test); // würde das Ergebnis verfälschen
   $('reconnect').hidden = state !== 'getrennt' || done;
-  $('finish').textContent = done ? 'Zur Zusammenfassung' : finishAsked() ? 'Wirklich beenden?' : 'Beenden';
+  $('finish').textContent = done ? 'Zur Zusammenfassung' : testing ? 'Ich kann nicht mehr' : finishAsked() ? 'Wirklich beenden?' : 'Beenden';
 }
 
 // Schickt die Watt nur, wenn sie sich geändert haben, und nie zwei Befehle gleichzeitig.
@@ -280,20 +287,36 @@ function start() {
 }
 async function finish() {
   if (!ride) return;
-  if (ride.snapshot().state !== 'done' && !finishAsked()) { askedAt = Date.now(); showRide(); return; }
+  const end = ride.snapshot();
+  if (end.state !== 'done' && !isTesting(end) && !finishAsked()) { askedAt = Date.now(); showRide(); return; }
   const done = recording;
-  done.finish('beendet'); // eine ganz gefahrene Fahrt bleibt „fertig“
+  const workout = chosen();
+  const { meanFactor: factor } = ride;
+  done.finish(isTesting(end) ? 'fertig' : 'beendet'); // eine ganz gefahrene Fahrt bleibt „fertig“
   ride = null;
   recording = null;
   askedAt = 0;
   await done.flush();
-  if (done.id && $('save-warning').hidden) { await rides.open(done.id); rides.autoSend(); }
+  if (done.id && $('save-warning').hidden) {
+    await rides.open(done.id);
+    fitness.afterRide({ workout, points: done.points, ftp, factor, intensity: estimateLoad(workout, ftp).intensity, part: end.index, complete: end.state === 'done' });
+    rides.autoSend();
+  }
   else { setView('setup'); showWorkout(); }
   if (state === 'getrennt') screenLock?.release();
   else await run(() => trainer.release());
   sent = null;
 }
 
+const fitness = initFtp({
+  setFtp: (watts) => {
+    ftp = watts;
+    saveFtp(ftp);
+    $('ftp').value = ftp;
+    $('ftp-message').textContent = '';
+    showWorkout();
+  },
+});
 const rides = initRides({ setView, onBack: showWorkout, onLogin: () => showTab('more'), log });
 window.addEventListener('pagehide', () => recording?.flush());
 document.addEventListener('visibilitychange', () => { if (document.hidden) recording?.flush(); });

@@ -53,6 +53,7 @@ export function initRides({ setView, onBack, onLogin, log }) {
     ride = await getRide(id);
     if (!ride) return back();
     deleteAsked = 0;
+    $('ftp-after').hidden = true; // die Frage kommt nur direkt nach der Fahrt
     $('sum-name').textContent = ride.name;
     $('sum-date').textContent = `${date(ride.id)} · ${STATUS[ride.status]}`;
     $('sum-time').textContent = clock(ride.seconds);

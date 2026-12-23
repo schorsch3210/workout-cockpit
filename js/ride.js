@@ -49,6 +49,8 @@ export function createRide(parts) {
   let paused = false;
   let state = 'waiting';
   let last = null;
+  let asked = 0;   // Watt-Sekunden nach Vorgabe, mit und ohne eingestellte Intensität
+  let planned = 0;
 
   const indexAt = (t) => {
     const i = parts.findIndex((p) => t < p.start + p.seconds);
@@ -74,7 +76,13 @@ export function createRide(parts) {
     total,
     // now und lastPedal in Millisekunden. lastPedal: wann zuletzt getreten wurde.
     update({ now, lastPedal, connected }) {
-      if (state === 'running' && last !== null) elapsed = Math.min(total, elapsed + Math.min(now - last, MAX_STEP) / 1000);
+      if (state === 'running' && last !== null) {
+        const seconds = Math.min(now - last, MAX_STEP) / 1000;
+        const { goal } = snapshot();
+        asked += goal * seconds;
+        planned += (goal / factor) * seconds;
+        elapsed = Math.min(total, elapsed + seconds);
+      }
       last = now;
       if (elapsed >= total) state = 'done';
       else if (!connected) state = 'lost';
@@ -84,6 +92,7 @@ export function createRide(parts) {
     },
     snapshot,
     setPaused(value) { paused = value; if (value && state === 'running') state = 'paused'; },
+    get meanFactor() { return planned ? asked / planned : 1; }, // durchschnittlich gefahrene Intensität
     get paused() { return paused; },
     skip() {
       const part = parts[indexAt(elapsed)];
