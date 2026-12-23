@@ -2,9 +2,9 @@
 // ohne Internet die zuletzt geladene.
 const CACHE = 'cockpit'; // eigener Name, der Workout-Planer liegt unter derselben Hauptadresse
 const FILES = [
-  './', 'manifest.webmanifest', 'css/style.css', 'css/glass.css', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  './', 'manifest.webmanifest', 'css/main.css', 'css/style.css', 'css/glass.css', 'css/editor.css', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/manrope.woff2', 'images/berge-dunkel.jpg', 'images/berge-hell.jpg',
-  'js/app.js', 'js/db.js', 'js/dom.js', 'js/edit.js', 'js/fit.js', 'js/ftms.js', 'js/ftp.js', 'js/ftp-ui.js', 'js/heart.js', 'js/shell.js',
+  'js/app.js', 'js/builder.js', 'js/editor-ui.js', 'js/own.js', 'js/db.js', 'js/dom.js', 'js/edit.js', 'js/fit.js', 'js/ftms.js', 'js/ftp.js', 'js/ftp-ui.js', 'js/heart.js', 'js/shell.js',
   'js/intervals.js', 'js/login.js', 'js/model.js', 'js/profile.js', 'js/profiles.js', 'js/profiles-ui.js', 'js/record.js', 'js/ride.js', 'js/rides-ui.js', 'js/store.js', 'js/templates.js',
   'js/theme.js', 'js/ticker.js', 'js/timing.js', 'js/trainer.js',
 ];

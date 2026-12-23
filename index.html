@@ -10,8 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/main.css">
   <script src="js/theme.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
@@ -76,6 +75,8 @@
       </div>
       <div id="preview" class="profile"></div>
       <p id="preview-info" class="bar-info"></p>
+      <button id="edit" class="secondary" type="button">Training bearbeiten</button>
+      <p id="own-saved" class="message good" role="status"></p>
       <button id="start" type="button">Training starten</button>
       <p id="start-hint" class="message note"></p>
       <p class="note hint">Lass das Cockpit während der Fahrt offen und sichtbar, sonst kann die Steuerung stehen bleiben.</p>
@@ -182,6 +183,82 @@
     <button type="button" data-tab="rides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 5M4 4v5h5M12 8v4.5l3 2"/></svg><span>Fahrten</span></button>
     <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mehr</span></button>
   </nav>
+
+  <!-- Aufbau wie im Workout-Planer, das Aussehen kommt aus css/editor.css -->
+  <main class="edit">
+    <header>
+      <div>
+        <h1>Training bearbeiten</h1>
+        <p class="tagline">Fertige Vorlagen bleiben unverändert, du speicherst deine eigene Fassung</p>
+      </div>
+      <button id="edit-back" type="button" class="small">Zurück</button>
+    </header>
+
+    <section id="builder">
+      <div class="head">
+        <h2>Training</h2>
+        <div class="row">
+          <button id="undo" type="button" class="small">Rückgängig</button>
+          <button id="new" type="button" class="small">Leeren</button>
+        </div>
+      </div>
+      <p id="builder-note" class="note" role="status"></p>
+      <details id="templates">
+        <summary>Vorlage wählen</summary>
+        <div id="own">
+          <h3>Eigene Trainings</h3>
+          <p id="own-note" class="note"></p>
+          <p id="own-message" class="message" role="status"></p>
+          <ul id="own-list"></ul>
+        </div>
+        <h3 class="group">Fertige Vorlagen</h3>
+        <ul id="template-list"></ul>
+      </details>
+      <label class="field wide" for="name"><span>Name</span></label>
+      <input id="name" type="text" maxlength="80" autocomplete="off">
+      <fieldset class="choice">
+        <legend>Steuerung</legend>
+        <label><input type="radio" name="steering" autocomplete="off" value="%"> % vom FTP</label>
+        <label><input type="radio" name="steering" autocomplete="off" value="W"> Watt</label>
+      </fieldset>
+
+      <div id="overview">
+      <dl class="stats">
+        <div><dt>Dauer</dt><dd id="duration"></dd></div>
+        <div><dt>Belastung (TSS)</dt><dd id="tss"></dd></div>
+        <div><dt>Intensität</dt><dd id="intensity"></dd></div>
+      </dl>
+
+      <div>
+        <div id="chart">
+          <div id="profile"></div>
+          <p id="hover" class="note"></p>
+          <ul id="zones" aria-label="Zeit pro Zone"></ul>
+        </div>
+      </div>
+      </div>
+
+      <ul id="errors" role="status"></ul>
+      <ol id="blocks" class="blocks"></ol>
+      <p id="empty" class="note">Noch keine Blöcke. Füge unten den ersten hinzu.</p>
+      <div class="row add">
+        <button type="button" class="secondary" data-add="warmup">+ Einfahren</button>
+        <button type="button" class="secondary" data-add="block">+ Block</button>
+        <button type="button" class="secondary" data-add="intervals">+ Intervalle</button>
+        <button type="button" class="secondary" data-add="cooldown">+ Ausfahren</button>
+      </div>
+
+      <div id="library-save">
+        <h3>Zum Wiederverwenden speichern</h3>
+        <p id="library-linked" class="note"></p>
+        <div class="row">
+          <button id="library-update" type="button" class="secondary" hidden>Änderungen übernehmen</button>
+          <button id="library-create" type="button" class="secondary"></button>
+        </div>
+        <p id="library-message" class="message" role="status"></p>
+      </div>
+    </section>
+  </main>
 
   <main class="ride">
     <p id="ride-name" class="ride-name"></p>

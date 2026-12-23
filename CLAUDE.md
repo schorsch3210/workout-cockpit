@@ -23,8 +23,11 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
   `js/profiles.js` und `js/profiles-ui.js` (Fahrerprofile; `js/profile.js` ist dagegen die Grafik), `js/rides-ui.js` (Liste, Zusammenfassung, Export), `js/ftp.js` (Schätzung, Anpassung, Stufentest, rein), `js/ftp-ui.js` (Oberfläche dazu), `js/theme.js` (Design und Ansicht, Standard Glas und dunkel).
 - Alles Persönliche hängt am Fahrerprofil: Einträge im Browser über `keyFor(…)`, Fahrten über `ownerOf(ride)`. Profil 1 benutzt die Namen ohne Zusatz.
 - Der Zugang zu Intervals.icu (Anmeldung oder Schlüssel) liegt nur im `localStorage`, nie in Code, Commits, Protokoll oder Adressen.
-- `js/model.js`, `edit.js`, `templates.js`, `profile.js` und `dom.js` stammen unverändert aus dem Workout-Planer,
-  damit beide dieselben Trainings verstehen. Dort zuerst ändern, dann kopieren.
+- Aufteilung: Der Planer ist für Leute mit Radcomputer, das Cockpit für Leute ohne. Das Cockpit holt keine Trainings aus dem Planer.
+- Ein Editor für beide Apps: `js/model.js`, `edit.js`, `templates.js`, `profile.js`, `builder.js` und `css/editor.css` kommen mit
+  `node scripts/planer.mjs` aus dem Planer. Nie hier ändern, sondern im Planer (nur auf Wunsch des Nutzers), dann das Skript laufen lassen.
+  Ein Test meldet, wenn der Planer neuer ist. Der Aufbau in `index.html` (`main.edit`) wird von Hand gleich gehalten, ohne Puls.
+- `js/own.js` (Eigene Trainings auf dem Gerät, je Profil), `js/editor-ui.js` (Editor öffnen und speichern). `css/main.css` lädt alle Regeln in der richtigen Reihenfolge.
 - `tests/fake.js` stellt Trainer und Pulsgurt nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.
 - Als App installierbar: `manifest.webmanifest`, `js/shell.js` (untere Leiste, Installieren-Knopf), `sw.js` (Start ohne Internet; neue Dateien dort in `FILES` eintragen, ein Test prüft das).
   Planer und Cockpit liegen online unter derselben Hauptadresse. Deshalb brauchen `id` im Manifest, der Zwischenspeicher

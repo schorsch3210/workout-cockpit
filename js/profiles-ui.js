@@ -1,6 +1,7 @@
 // Oberfläche für Fahrerprofile: „Wer fährt?“, anlegen, umbenennen, löschen.
 import { deleteRide, listRides } from './db.js';
 import { h } from './dom.js';
+import { forgetOwn } from './own.js';
 import { removeAccess } from './intervals.js';
 import { activeProfile, addProfile, listProfiles, ownerOf, removeProfile, renameProfile, setActive } from './profiles.js';
 import { forgetFtp } from './store.js';
@@ -73,12 +74,13 @@ export function initProfiles({ onSwitch, log }) {
       if (Date.now() - deleteAsked > 6000) {
         deleteAsked = Date.now();
         $('profile-delete').textContent = 'Wirklich löschen?';
-        say('profile-message', `„${name}“ und ${own.length === 1 ? '1 Fahrt' : `${own.length} Fahrten`} auf diesem Gerät werden endgültig gelöscht. Tippe zum Bestätigen noch einmal.`, 'bad');
+        say('profile-message', `„${name}“ und ${own.length === 1 ? '1 Fahrt' : `${own.length} Fahrten`} sowie die eigenen Trainings auf diesem Gerät werden endgültig gelöscht. Tippe zum Bestätigen noch einmal.`, 'bad');
         return;
       }
       for (const ride of own) await deleteRide(ride.id);
       removeAccess(id);
       forgetFtp(id);
+      forgetOwn(id);
       removeProfile(id);
       say('profile-message', `„${name}“ ist gelöscht.`, 'good');
       show();

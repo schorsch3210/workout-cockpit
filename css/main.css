@@ -1,0 +1,4 @@
+/* Reihenfolge der Regeln: zuerst das Cockpit, darüber der Editor aus dem Planer (gilt nur in „main.edit“). */
+@import url(style.css) layer(cockpit);
+@import url(glass.css) layer(cockpit);
+@import url(editor.css) layer(planer);

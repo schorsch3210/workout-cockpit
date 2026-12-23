@@ -1,11 +1,13 @@
 // Oberfläche: Geräte verbinden, Training wählen, fahren.
 import { writeRide } from './db.js';
 import { initFtp } from './ftp-ui.js';
+import { initEditor } from './editor-ui.js';
 import { createHeart } from './heart.js';
 import { h } from './dom.js';
 import { describeCadence, formatDuration, segments } from './edit.js';
 import { estimateLoad, totalSeconds } from './model.js';
 import { drawProfile } from './profile.js';
+import { listOwn } from './own.js';
 import { initProfiles } from './profiles-ui.js';
 import { activeProfile, listProfiles } from './profiles.js';
 import { createRecording } from './record.js';
@@ -146,10 +148,20 @@ const connect = () => run(async () => {
 
 // --- Training wählen --------------------------------------------------------
 
-const all = GROUPS.flatMap((g) => g.workouts);
-$('workout').append(...GROUPS.map((g) => h('optgroup', { label: g.name },
-  ...g.workouts.map((w) => h('option', { value: all.indexOf(w) }, w.name)))));
+let all = []; // alles aus der Auswahlliste, eigene Trainings zuerst
 const chosen = () => all[Number($('workout').value)];
+// id: dieses eigene Training auswählen, sonst bleibt die Auswahl
+function fillWorkouts(id = chosen()?.id) {
+  const before = chosen();
+  const own = listOwn();
+  const groups = [...(own.length ? [{ name: 'Eigene Trainings', workouts: own }] : []), ...GROUPS];
+  all = groups.flatMap((g) => g.workouts);
+  $('workout').replaceChildren(...groups.map((g) => h('optgroup', { label: g.name },
+    ...g.workouts.map((w) => h('option', { value: all.indexOf(w) }, w.name)))));
+  const at = all.findIndex((w) => (id ? w.id === id : w === before));
+  $('workout').value = at < 0 ? all.indexOf(GROUPS[0].workouts[0]) : at;
+}
+fillWorkouts();
 
 // Zeigt die Werte zum angetippten Balken. Während der Fahrt verschwinden sie nach einigen Sekunden wieder.
 const BAR_HINT = 'Tippe auf einen Balken, um die Watt zu sehen.';
@@ -170,6 +182,7 @@ function showBar({ start: at }) {
 function draw(id, workout) {
   const width = Math.floor($(id).clientWidth);
   if (!width) return;
+  if (workout.unit === 'W' && !ftp) { $(id).replaceChildren(); return; } // ohne FTP lassen sich die Zonen nicht zeigen
   const rider = { ftp };
   $(id).replaceChildren(drawProfile(segments(workout, rider), { width, target: 'POWER', reference: ftp ? `${ftp} W` : undefined, onHover: showBar, onSelect: showBar }));
 }
@@ -183,7 +196,8 @@ function showWorkout() {
   const workout = chosen();
   const load = estimateLoad(workout, ftp);
   $('test-note').hidden = !workout.test;
-  $('facts').textContent = workout.test ? 'Dauer: meist 15 bis 25 min' : `${formatDuration(totalSeconds(workout))} · Belastung ${load.tss} TSS · Intensität ${load.intensity} %`;
+  $('edit').hidden = Boolean(workout.test); // sein Ablauf gehört zur Auswertung
+  $('facts').textContent = workout.test ? 'Dauer: meist 15 bis 25 min' : [formatDuration(totalSeconds(workout)), load && `Belastung ${load.tss} TSS`, load && `Intensität ${load.intensity} %`].filter(Boolean).join(' · ');
   $('preview-info').textContent = BAR_HINT;
   draw('preview', workout);
   updateStart();
@@ -311,6 +325,22 @@ async function finish() {
   sent = null;
 }
 
+const editor = initEditor({
+  onList: fillWorkouts,
+  onDone: (id, text = '') => {
+    fillWorkouts(id);
+    setView('setup');
+    showWorkout();
+    $('own-saved').textContent = text;
+    $('edit').scrollIntoView({ block: 'center' });
+  },
+});
+$('edit').addEventListener('click', () => {
+  $('own-saved').textContent = '';
+  setView('edit'); // zuerst zeigen, sonst fehlt der Grafik die Breite
+  editor.open(chosen(), ftp);
+});
+
 const fitness = initFtp({
   setFtp: (watts) => {
     ftp = watts;
@@ -349,6 +379,8 @@ const people = initProfiles({
     $('ftp-message').textContent = '';
     fitness.reset();
     rides.reload();
+    $('own-saved').textContent = '';
+    fillWorkouts();
     showWorkout();
   },
 });
@@ -385,7 +417,7 @@ $('copy').addEventListener('click', () => run(async () => {
 
 document.addEventListener('visibilitychange', keepScreenOn);
 window.addEventListener('resize', () => draw(ride ? 'ride-profile' : 'preview', chosen()));
-window.addEventListener('beforeunload', (e) => { if (ride && ride.snapshot().state !== 'done') e.preventDefault(); });
+window.addEventListener('beforeunload', (e) => { if ((ride && ride.snapshot().state !== 'done') || editor.changed()) e.preventDefault(); });
 
 if (!navigator.bluetooth) {
   $('connect').disabled = true;

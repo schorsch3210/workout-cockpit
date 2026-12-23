@@ -52,7 +52,7 @@ pre { max-height: 18rem; overflow: auto; margin: .8rem 0 0; font-size: .8rem; wh
 .profile svg { display: block; }
 
 /* --- Ansichten --- */
-body:not([data-view=setup]) :is(.setup, #tabs), body:not([data-view=ride]) .ride, body:not([data-view=summary]) .summary { display: none !important; }
+body:not([data-view=setup]) :is(.setup, #tabs), body:not([data-view=edit]) main.edit, body:not([data-view=ride]) main.ride, body:not([data-view=summary]) main.summary { display: none !important; }
 .ride-name { margin: 0 .4rem .6rem; font-weight: 600; }
 .part { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.15rem; font-weight: 500; }
 .part::before { content: ""; flex: none; width: .9rem; height: .9rem; border-radius: .2rem; background: var(--zone); }
@@ -82,6 +82,8 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .stack { display: grid; gap: .7rem; }
 .stack p { margin: 0; }
 
+#edit { margin-bottom: .6rem; }
+#own-saved { margin: 0 0 .8rem; }
 #login { margin-bottom: .8rem; }
 #profile-delete { margin-top: .6rem; }
 .line { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: .6rem; font-weight: 600; }

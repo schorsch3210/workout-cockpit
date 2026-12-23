@@ -28,7 +28,8 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
 - [x] **Fahrerprofile:** Mehrere Personen teilen sich ein Gerät. Eigener FTP, eigene Fahrten, eigenes Intervals.icu (freiwillig).
   Frage „Wer fährt?“ beim Öffnen, Fahrten lassen sich umhängen. Profile ordnen nur, sie sind kein Zugriffsschutz.
 - [ ] **Später: Pulsgurt.** Polar H10 mit Firmware 4.3.2 und ausgeschaltetem sicheren Modus noch einmal testen.
-- [ ] **5. Trainings aus dem Workout-Planer übernehmen.**
+- [x] **5. Eigene Trainings:** „Training bearbeiten“ mit dem Editor aus dem Planer, gespeichert auf dem Gerät je Fahrerprofil.
+  Ersetzt „Trainings aus dem Planer übernehmen“: Wer einen Radcomputer hat, braucht das Cockpit nicht (Entscheidung des Nutzers).
 
 Schritt 2 erst beginnen, wenn die Testseite am echten Kickr zuverlässig läuft.
 
