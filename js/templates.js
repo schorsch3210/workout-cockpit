@@ -1,26 +1,30 @@
 // Fertige Trainings als Ausgangspunkt für den Baukasten.
-// Jede Intensität hat einen Bereich in % FTP und, wo sinnvoll, einen in % Schwellenpuls.
+// Jede Intensität hat einen festen Wert in % FTP (Wunsch des Nutzers) und, wo sinnvoll, einen Bereich
+// in % Schwellenpuls. Beim Puls bleibt es ein Bereich, weil er sich nicht genau halten lässt.
 // Kurze, harte Intervalle gibt es nur nach Watt, weil der Puls dafür zu langsam reagiert.
 import { convertUnit } from './edit.js';
 import { ramp, repeat, step } from './model.js';
 
 const MIN = 60;
 const LEVELS = {
-  recovery: { power: [48, 55], hr: [65, 75] },
-  pause: { power: [50, 55], hr: [70, 80] },
-  endurance: { power: [65, 72], hr: [80, 87] },
-  tempo: { power: [80, 85], hr: [89, 93] },
-  sweetspot: { power: [88, 93], hr: [92, 96] },
-  threshold: { power: [95, 100], hr: [96, 100] },
-  vo2max: { power: [110, 115] },
-  short: { power: [120, 120] },
-  sprint: { power: [180, 180] },
+  recovery: { power: [50], hr: [65, 75] },
+  pause: { power: [50], hr: [70, 80] },
+  endurance: { power: [70], hr: [80, 87] },
+  tempo: { power: [80], hr: [89, 93] },
+  sweetspot: { power: [90], hr: [92, 96] },
+  threshold: { power: [95], hr: [96, 100] },
+  vo2max: { power: [110] },
+  short: { power: [120] },
+  sprint: { power: [180] },
 };
 const CADENCE = { cadence: { low: 85, high: 95 } };
 
 // kind ist 'power' oder 'hr'
 function tools(kind) {
-  const at = (level, seconds, extra) => step(seconds, ...LEVELS[level][kind], extra);
+  const at = (level, seconds, extra) => {
+    const [low, high = low] = LEVELS[level][kind];
+    return step(seconds, low, high, extra);
+  };
   const hr = kind === 'hr';
   return {
     at,

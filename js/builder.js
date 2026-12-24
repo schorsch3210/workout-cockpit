@@ -339,12 +339,12 @@ function drawChart() {
     width,
     target: workout.target,
     reference: base && `${base} ${isHr ? 'bpm' : 'W'}`,
-    onHover: (s) => { $('hover').textContent = segmentText(s); },
+    onHover: showSegment,
     onSelect: (s) => {
       open = s.path;
       lastKey = null;
       render('toggle', s.path);
-      $('hover').textContent = segmentText(s);
+      showSegment(s);
     },
   }));
   $('hover').textContent = 'Tippe auf einen Abschnitt, um ihn zu bearbeiten.';
@@ -352,9 +352,13 @@ function drawChart() {
     h('span', { class: `chip zone-${zone}` }), `Zone ${zone}: ${edit.formatDuration(seconds)}`)));
 }
 
-function segmentText(s) {
+// Werte zum angetippten Balken: das Ziel gross und fett, der Rest klein daneben (wie im Workout-Cockpit).
+function showSegment(s) {
   const target = edit.describeTarget({ type: 'step', low: s.low, high: s.high }, { ...workout, unit: '%' }, ride);
-  return `Ab ${s.start ? edit.formatDuration(s.start) : 'Start'}: ${edit.formatDuration(s.seconds)}, ${target}, Zone ${s.zone}`;
+  const [, main, percent] = target.match(/^(.*?)(?: \((.*)\))?$/);
+  $('hover').replaceChildren(
+    h('strong', {}, main),
+    h('span', {}, [edit.formatDuration(s.seconds), `Zone ${s.zone}`, percent, `ab ${s.start ? edit.formatDuration(s.start) : 'Start'}`].filter(Boolean).map((t) => t.replaceAll(' ', '\u00a0')).join(' · ')));
 }
 
 // --- Start ------------------------------------------------------------------
