@@ -31,6 +31,7 @@ fieldset label { padding: .4rem 0; }
 button { min-height: 2.75rem; padding: .6rem 1rem; font: inherit; font-weight: 600; color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent); border-radius: .35rem; cursor: pointer; }
 button.secondary { color: var(--accent); background: transparent; }
 button:disabled { opacity: .55; cursor: wait; }
+#install { width: 100%; min-height: 3rem; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; gap: .6rem; }
 .note { color: var(--muted); font-size: .9rem; }
@@ -206,7 +207,6 @@ input, select { font-size: 1rem !important; } /* kleinere Schrift löst am iPhon
   body[data-tab=carbs] main [data-view]:not([data-view=carbs]),
   body[data-tab=calendar] main [data-view]:not([data-view=calendar]),
   body[data-tab=more] main [data-view]:not([data-view=more]) { display: none; }
-  #install { width: 100%; }
   #send-form button { flex: 1 1 100%; }
   #tabs { position: fixed; inset: auto 0 0; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }
   #tabs button { display: grid; justify-items: center; gap: .1rem; min-height: 3.6rem; padding: .45rem .1rem; font-size: .75rem; color: var(--muted); background: transparent; border: 0; border-radius: 0; }
