@@ -399,10 +399,17 @@ $('easier').addEventListener('click', () => { ride.changeFactor(-0.05); tick(); 
 $('harder').addEventListener('click', () => { ride.changeFactor(0.05); tick(); });
 $('finish').addEventListener('click', finish);
 
-$('copy').addEventListener('click', () => run(async () => {
-  await navigator.clipboard.writeText(lines.join('\n'));
-  message('Protokoll kopiert.', 'good');
-}));
+$('copy').addEventListener('click', async () => {
+  const note = $('copy-message');
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'));
+    note.textContent = 'Protokoll kopiert.';
+    note.className = 'message good';
+  } catch {
+    note.textContent = 'Kopieren hat nicht geklappt. Markiere den Text unten und kopiere ihn von Hand.';
+    note.className = 'message bad';
+  }
+});
 
 document.addEventListener('visibilitychange', keepScreenOn);
 window.addEventListener('resize', () => draw(ride ? 'ride-profile' : 'preview', chosen()));
