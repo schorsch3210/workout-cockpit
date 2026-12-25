@@ -29,7 +29,7 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
   Ein Test meldet, wenn der Planer neuer ist. Der Aufbau in `index.html` (`main.edit`) wird von Hand gleich gehalten, ohne Puls.
 - `js/own.js` (Eigene Trainings auf dem Gerät, je Profil), `js/editor-ui.js` (Editor öffnen und speichern). `css/main.css` lädt alle Regeln in der richtigen Reihenfolge.
 - `tests/fake.js` stellt Trainer und Pulsgurt nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.
-- Als App installierbar: `manifest.webmanifest`, `js/shell.js` (untere Leiste, Installieren-Knopf), `sw.js` (Start ohne Internet; neue Dateien dort in `FILES` eintragen, ein Test prüft das).
+- Als App installierbar: `manifest.webmanifest`, `js/shell.js` (untere Leiste, Installieren-Knopf), `js/install.js` (merkt sich das Angebot des Browsers früh genug), `sw.js` (Start ohne Internet; neue Dateien dort in `FILES` eintragen, ein Test prüft das).
   Planer und Cockpit liegen online unter derselben Hauptadresse. Deshalb brauchen `id` im Manifest, der Zwischenspeicher
   und Einträge im Browser eigene Namen (`/workout-cockpit/`, `cockpit`, `cockpit-…`).
 - Herkunft von Fotos und Schrift: `LIZENZEN.md`. Copyright der App (keine offene Lizenz, Wunsch des Nutzers): `COPYRIGHT.md`, wie im Planer.

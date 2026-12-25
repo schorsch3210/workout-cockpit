@@ -20,20 +20,18 @@ export function initShell(options) {
   ({ onShow } = options);
   for (const b of buttons) b.addEventListener('click', () => showTab(b.dataset.tab));
 
-  // Chrome und Edge melden, wenn die App installiert werden kann.
+  // Der Knopf fehlt nur in der installierten App und in Browsern, mit denen das Cockpit nicht fahren kann.
   const install = document.getElementById('install');
-  let prompt = null;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    prompt = e;
-    install.hidden = false;
+  const hint = document.getElementById('install-hint');
+  install.hidden = !navigator.bluetooth || matchMedia('(display-mode: standalone)').matches;
+  install.addEventListener('click', async () => {
+    const offer = window.installOffer; // siehe install.js, gilt nur einmal
+    window.installOffer = null;
+    hint.textContent = '';
+    if (offer) await offer.prompt();
+    else hint.textContent = 'Der Browser bietet die Installation gerade nicht an. Vielleicht ist das Cockpit schon installiert. Sonst öffne das Menü des Browsers (drei Punkte oben rechts) und suche dort „installieren“.';
   });
-  install.addEventListener('click', () => {
-    prompt?.prompt();
-    prompt = null;
-    install.hidden = true;
-  });
-  window.addEventListener('appinstalled', () => { install.hidden = true; });
+  window.addEventListener('appinstalled', () => { install.hidden = true; hint.textContent = ''; });
 
   navigator.serviceWorker?.register('sw.js').catch(() => {}); // Ohne geht alles, nur nicht offline.
 }
