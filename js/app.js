@@ -26,7 +26,6 @@ const RIDE_STATES = {
   lost: 'Trainer nicht verbunden. Die Zeit steht.',
   done: 'Geschafft!',
 };
-const LIMIT = { min: 50, max: 400 }; // Grenzen für die Vorgabe von Hand, zum Schutz vor Tippfehlern
 const lines = [];
 const seen = {};
 let state = 'getrennt';
@@ -76,7 +75,6 @@ function showState(next, text) {
   $('state').className = next === 'verbunden' ? 'good' : next === 'sucht' ? 'bad' : '';
   $('connect').hidden = next !== 'getrennt';
   $('disconnect').hidden = next === 'getrennt' || next === 'verbindet';
-  $('control').disabled = next !== 'verbunden';
   if (next !== 'getrennt') keepScreenOn();
   else if (!ride) screenLock?.release();
   if (text) message(text, 'bad');
@@ -401,15 +399,6 @@ $('easier').addEventListener('click', () => { ride.changeFactor(-0.05); tick(); 
 $('harder').addEventListener('click', () => { ride.changeFactor(0.05); tick(); });
 $('finish').addEventListener('click', finish);
 
-$('power-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  run(async () => {
-    const watts = Number($('watts').value);
-    if (!(watts >= LIMIT.min && watts <= LIMIT.max)) throw new Error(`Bitte ${LIMIT.min} bis ${LIMIT.max} Watt eingeben.`);
-    message(`Der Trainer hat ${await trainer.setPower(watts)} W angenommen.`, 'good');
-  });
-});
-$('release').addEventListener('click', () => run(async () => { await trainer.release(); message('Vorgabe beendet.'); }));
 $('copy').addEventListener('click', () => run(async () => {
   await navigator.clipboard.writeText(lines.join('\n'));
   message('Protokoll kopiert.', 'good');
