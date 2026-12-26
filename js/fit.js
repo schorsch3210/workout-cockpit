@@ -35,7 +35,7 @@ function crc16(bytes) {
 }
 const little = (value, size) => Array.from({ length: size }, (_, i) => Math.floor(value / 256 ** i) % 256);
 
-// points wie in record.js, zoneOffset: Minuten vor der Weltzeit (Winterzeit in der Schweiz: 60)
+// points wie in record.js, zoneOffset: Minuten vor der Weltzeit (Winterzeit in Österreich: 60)
 export function encodeFit({ points, ftp, zoneOffset = 0 }) {
   if (!points.length) throw new Error('Diese Fahrt enthält keine Messwerte.');
   const body = [];

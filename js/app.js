@@ -47,7 +47,7 @@ let retryAt = 0;
 // --- Meldungen --------------------------------------------------------------
 
 function log(text) {
-  lines.push(`${new Date().toLocaleTimeString('de-CH')}  ${text}`);
+  lines.push(`${new Date().toLocaleTimeString('de-AT')}  ${text}`);
   if (lines.length > 500) lines.shift();
   $('log').textContent = lines.join('\n');
 }

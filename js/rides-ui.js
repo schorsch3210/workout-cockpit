@@ -11,7 +11,7 @@ import { clock } from './ride.js';
 const $ = (id) => document.getElementById(id);
 const AUTO_MIN = 60; // Sekunden, kürzere Fahrten sind meist nur Versuche
 const STATUS = { offen: 'Abgebrochen', fertig: 'Ganz gefahren', beendet: 'Vorzeitig beendet' };
-const date = (id) => new Date(id).toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const date = (id) => new Date(id).toLocaleString('de-AT', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const value = (number, unit) => (number === null ? '–' : `${number} ${unit}`);
 
 const nameOf = (id) => listProfiles().find((p) => p.id === id)?.name ?? '';
