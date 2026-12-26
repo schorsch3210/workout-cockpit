@@ -1,4 +1,6 @@
 // Verhalten als Handy-App wie im Workout-Planer: untere Leiste mit Bereichen, Installation, Start ohne Internet.
+import { isIos } from './bluetooth.js';
+
 const buttons = [...document.querySelectorAll('#tabs button')];
 const positions = {}; // jeder Bereich merkt sich, wie weit gescrollt war
 
@@ -23,7 +25,7 @@ export function initShell(options) {
   // Der Knopf fehlt nur in der installierten App und in Browsern, mit denen das Cockpit nicht fahren kann.
   const install = document.getElementById('install');
   const hint = document.getElementById('install-hint');
-  install.hidden = !navigator.bluetooth || matchMedia('(display-mode: standalone)').matches;
+  install.hidden = !navigator.bluetooth || isIos() || matchMedia('(display-mode: standalone)').matches;
   install.addEventListener('click', async () => {
     const offer = window.installOffer; // siehe install.js, gilt nur einmal
     window.installOffer = null;

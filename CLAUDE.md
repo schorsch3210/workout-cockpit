@@ -28,7 +28,8 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
   `node scripts/planer.mjs` aus dem Planer. Nie hier ändern, sondern im Planer (nur auf Wunsch des Nutzers), dann das Skript laufen lassen.
   Ein Test meldet, wenn der Planer neuer ist. Der Aufbau in `index.html` (`main.edit`) wird von Hand gleich gehalten, ohne Puls.
 - `js/own.js` (Eigene Trainings auf dem Gerät, je Profil), `js/editor-ui.js` (Editor öffnen und speichern). `css/main.css` lädt alle Regeln in der richtigen Reihenfolge.
-- `tests/fake.js` stellt Trainer und Pulsgurt nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge, auf iPhone geht es nicht.
+- `tests/fake.js` stellt Trainer und Pulsgurt nach. Web Bluetooth braucht `localhost` oder https sowie Chrome oder Edge. Auf iPhone und iPad geht es
+  nur im Browser „Bluefy“, dessen Eigenheiten stehen in `js/bluetooth.js` und lassen sich mit `fakeTrainer({ bluefy: true })` nachstellen.
 - Als App installierbar: `manifest.webmanifest`, `js/shell.js` (untere Leiste, Installieren-Knopf), `js/install.js` (merkt sich das Angebot des Browsers früh genug), `sw.js` (Start ohne Internet; neue Dateien dort in `FILES` eintragen, ein Test prüft das).
   Planer und Cockpit liegen online unter derselben Hauptadresse. Deshalb brauchen `id` im Manifest, der Zwischenspeicher
   und Einträge im Browser eigene Namen (`/workout-cockpit/`, `cockpit`, `cockpit-…`).

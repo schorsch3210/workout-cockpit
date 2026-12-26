@@ -4,6 +4,7 @@ import { h } from './dom.js';
 import { encodeFit } from './fit.js';
 import { checkKey, loadAccess, loadAuto, removeAccess, saveAccess, saveAuto, uploadRide } from './intervals.js';
 import { CLIENT_ID, beginLogin, finishLogin } from './login.js';
+import { isIos } from './bluetooth.js';
 import { activeProfile, listProfiles, ownerOf } from './profiles.js';
 import { clock } from './ride.js';
 
@@ -97,7 +98,18 @@ export function initRides({ setView, onBack, onLogin, log }) {
 
   $('back').addEventListener('click', back);
   $('save-file').addEventListener('click', () => attempt(async () => {
-    const url = URL.createObjectURL(new Blob([await makeFile(ride)], { type: 'application/octet-stream' }));
+    const bytes = await makeFile(ride);
+    if (isIos()) { // Bluefy kann nichts herunterladen, über „Teilen“ geht es
+      const files = [new File([bytes], fileName(ride), { type: 'application/octet-stream' })];
+      if (!navigator.canShare?.({ files })) throw new Error('Dieser Browser kann keine Dateien speichern. Sende die Fahrt an Intervals.icu.');
+      try {
+        await navigator.share({ files });
+      } catch (e) {
+        if (e?.name !== 'AbortError') throw new Error('Das Teilen hat nicht geklappt. Tippe noch einmal oder sende die Fahrt an Intervals.icu.');
+      }
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
     h('a', { href: url, download: fileName(ride) }).click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     say('sum-message', 'Die Datei liegt bei deinen Downloads.', 'good');

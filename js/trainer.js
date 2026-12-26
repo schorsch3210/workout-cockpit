@@ -1,9 +1,10 @@
 // Verbindung zum Smarttrainer: verbinden, Messwerte melden, Watt vorgeben, nach Abbruch neu verbinden.
+import { chooseDevice, step, subscribe } from './bluetooth.js';
 import { FTMS, OP, command, hex, parseBikeData, parsePowerRange, parseResponse, supportsPowerTarget } from './ftms.js';
 import { pause, withTimeout } from './timing.js';
 
 // onState: 'getrennt' | 'verbindet' | 'verbunden' | 'sucht'
-export function createTrainer({ bluetooth, onData, onState, log, retryDelays = [1000, 2000, 3000, 5000, 5000, 5000], answerTimeout = 4000, connectTimeout = 15000 }) {
+export function createTrainer({ bluetooth, onData, onState, log, retryDelays = [1000, 2000, 3000, 5000, 5000, 5000], answerTimeout = 4000, connectTimeout = 15000, subscribeWait }) {
   let device = null;
   let control = null;
   let controlled = false; // hat uns der Trainer die Steuerung gegeben?
@@ -27,7 +28,7 @@ export function createTrainer({ bluetooth, onData, onState, log, retryDelays = [
     const answer = new Promise((resolve, reject) => { pending = { op, resolve, reject }; });
     answer.catch(() => {}); // ein Abbruch kann eintreffen, während noch geschrieben wird
     try {
-      await control.writeValueWithResponse(bytes);
+      await step(control.writeValueWithResponse(bytes));
       const { ok, text } = await withTimeout(answer, answerTimeout, 'Der Trainer antwortet nicht.');
       if (!ok) throw new Error(`Trainer meldet: ${text}.`);
     } finally {
@@ -52,26 +53,25 @@ export function createTrainer({ bluetooth, onData, onState, log, retryDelays = [
   }
 
   async function open() {
-    const server = await withTimeout(device.gatt.connect(), connectTimeout, 'Der Trainer ist nicht erreichbar.');
+    const server = await step(device.gatt.connect(), connectTimeout, 'Der Trainer ist nicht erreichbar.');
     let service;
     try {
-      service = await server.getPrimaryService(FTMS.service);
-    } catch {
+      service = await step(server.getPrimaryService(FTMS.service));
+    } catch (e) {
+      log(`Steuerung nicht gefunden: ${e.message}`);
       throw new Error('Dieses Gerät bietet die Steuerung (FTMS) nicht an. Bitte in der Wahoo-App die Firmware aktualisieren.');
     }
-    const read = async (id) => (await service.getCharacteristic(id)).readValue();
+    const read = async (id) => step((await step(service.getCharacteristic(id))).readValue());
     const feature = await read(FTMS.feature);
     log(`Funktionen: ${hex(feature)}`);
     if (!supportsPowerTarget(feature)) throw new Error('Dieser Trainer kann keine Watt-Vorgaben annehmen.');
     range = await read(FTMS.powerRange).then(parsePowerRange).catch(() => null);
     log(range ? `Wattbereich: ${range.min} bis ${range.max} W` : 'Wattbereich: nicht angegeben');
 
-    const data = await service.getCharacteristic(FTMS.data);
-    data.addEventListener('characteristicvaluechanged', handleData);
-    await data.startNotifications();
-    const point = await service.getCharacteristic(FTMS.control);
-    point.addEventListener('characteristicvaluechanged', handleResponse);
-    await point.startNotifications();
+    const data = await step(service.getCharacteristic(FTMS.data));
+    await subscribe(data, handleData, { wait: subscribeWait, log });
+    const point = await step(service.getCharacteristic(FTMS.control));
+    await subscribe(point, handleResponse, { wait: subscribeWait, log });
     controlled = false;
     control = point;
   }
@@ -107,11 +107,12 @@ export function createTrainer({ bluetooth, onData, onState, log, retryDelays = [
     get range() { return range; },
     get target() { return target; },
 
-    async connect() {
-      const chosen = await bluetooth.requestDevice({
-        filters: [{ services: [FTMS.service] }, { namePrefix: 'KICKR' }, { namePrefix: 'Wahoo' }],
+    // showAll: jedes Bluetooth-Gerät in der Liste zeigen, falls der Trainer sonst fehlt
+    async connect({ showAll = false } = {}) {
+      const chosen = await chooseDevice(bluetooth, {
+        ...(showAll ? { acceptAllDevices: true } : { filters: [{ services: [FTMS.service] }, { namePrefix: 'KICKR' }, { namePrefix: 'Wahoo' }] }),
         optionalServices: [FTMS.service],
-      });
+      }, log);
       device?.removeEventListener('gattserverdisconnected', handleLost);
       device = chosen;
       closing = false;

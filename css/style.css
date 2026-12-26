@@ -84,6 +84,7 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 
 #edit { margin-bottom: .6rem; }
 #own-saved { margin: 0 0 .8rem; }
+#ios-help ol { display: grid; gap: .4rem; margin: 0; padding-left: 1.3rem; }
 #login { margin-bottom: .8rem; }
 #profile-delete { margin-top: .6rem; }
 .line { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: .6rem; font-weight: 600; }

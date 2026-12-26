@@ -13,21 +13,22 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
   Am echten Kickr Core getestet, laut Nutzer „super“ (23.12.2026).
   Regeln: Die Zeit läuft nur beim Treten. Steht sie, gibt die App 50 W vor. Rampen steigen fliessend.
 - [x] **3. Aufzeichnung:** Fahrt auf dem Gerät speichern, auch nach einem Abbruch. Zusammenfassung und Liste „Meine Fahrten“.
-  Mit nachgestelltem Trainer geprüft, Test am echten Kickr steht aus.
+  Am echten Kickr getestet, auch am Android-Handy (zwei Fahrten, laut Nutzer „super funktioniert“, gemeldet am 26.12.2026).
   Regeln: Ein Messpunkt pro gefahrener Sekunde, gespeichert alle 5 s. Pausen zählen nicht, Rollen zählt als 0 W.
 - [x] **4. Export (freiwillig):** Senden an Intervals.icu und FIT-Datei für Garmin Connect, Strava und andere.
-  FIT-Datei mit dem Garmin-SDK geprüft, echtes Senden steht aus.
+  FIT-Datei mit dem Garmin-SDK geprüft, echtes Senden an Intervals.icu klappt (26.12.2026).
   Kein direktes Senden an Garmin (Zugang nur für Firmen), Wahoo oder Suunto (bräuchte Anmeldung über einen eigenen Server oder Partnerzugang).
 - [ ] **Später:** abgebrochenes Training an derselben Stelle fortsetzen.
 - [ ] **Später: App bei Intervals.icu registrieren** (https://intervals.icu/oauth/apply), als „public client“ mit der Rücksprungadresse
   https://schorsch3210.github.io/workout-cockpit/ . Dann Client-ID eintragen und die Anmeldung echt testen.
-- [ ] **iPhone und iPad:** Dort fehlt Web Bluetooth. Prüfen, ob die Browser „Bluefy“ oder „WebBLE“ genügen, sonst echte App.
+- [ ] **iPhone und iPad:** Dort fehlt Web Bluetooth, deshalb mit dem kostenlosen Browser „Bluefy“ (mindestens iOS 17.5).
+  Angepasst und mit nachgestelltem Bluefy geprüft (26.12.2026), Test am echten iPhone steht aus. Genügt es nicht: echte App.
 - [x] **FTP unbekannt:** Startwert aus Gewicht und Trainingsstand (1,5 / 2 / 2,5 W pro kg), Frage nach Fahrten ab 10 min
   (höchstens 15 % Änderung, nur mit Zustimmung) und Stufentest (jede Minute 6 % mehr, FTP = 75 % der besten Minute).
-  Mit nachgestelltem Trainer geprüft, Test am echten Kickr steht aus.
+  Stufentest am echten Kickr getestet (26.12.2026).
 - [x] **Fahrerprofile:** Mehrere Personen teilen sich ein Gerät. Eigener FTP, eigene Fahrten, eigenes Intervals.icu (freiwillig).
   Frage „Wer fährt?“ beim Öffnen, Fahrten lassen sich umhängen. Profile ordnen nur, sie sind kein Zugriffsschutz.
-- [ ] **Später: Pulsgurt.** Polar H10 mit Firmware 4.3.2 und ausgeschaltetem sicheren Modus noch einmal testen.
+- [x] **Pulsgurt:** Der Polar H10 funktioniert (26.12.2026).
 - [x] **5. Eigene Trainings:** „Training bearbeiten“ mit dem Editor aus dem Planer, gespeichert auf dem Gerät je Fahrerprofil.
   Ersetzt „Trainings aus dem Planer übernehmen“: Wer einen Radcomputer hat, braucht das Cockpit nicht (Entscheidung des Nutzers).
 

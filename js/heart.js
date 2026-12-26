@@ -1,8 +1,9 @@
 // Pulsgurt über den allgemeinen Bluetooth-Standard, zum Beispiel Polar H10. Nur Anzeige, keine Steuerung.
-import { pause, withTimeout } from './timing.js';
+import { chooseDevice, step, subscribe, uuid } from './bluetooth.js';
+import { pause } from './timing.js';
 
-const SERVICE = 0x180d;
-const MEASUREMENT = 0x2a37;
+const SERVICE = uuid(0x180d);
+const MEASUREMENT = uuid(0x2a37);
 
 // contact: true oder false, oder null, wenn der Gurt den Hautkontakt nicht meldet.
 export function parseHeartRate(view) {
@@ -15,7 +16,7 @@ export function parseHeartRate(view) {
 
 // onState: 'getrennt' | 'verbindet' | 'verbunden' | 'sucht'
 // onSilent: verbunden, aber es kommen keine Werte. Typisch für Polar-Gurte im sicheren Modus.
-export function createHeart({ bluetooth, onData, onState, onSilent = () => {}, log, silentAfter = 8000, retryDelays = [1000, 2000, 3000, 5000, 5000, 5000, 10000, 10000], connectTimeout = 15000 }) {
+export function createHeart({ bluetooth, onData, onState, onSilent = () => {}, log, silentAfter = 8000, retryDelays = [1000, 2000, 3000, 5000, 5000, 5000, 10000, 10000], connectTimeout = 15000, subscribeWait }) {
   let device = null;
   let active = false; // Verbindung steht
   let closing = false;
@@ -28,17 +29,16 @@ export function createHeart({ bluetooth, onData, onState, onSilent = () => {}, l
   };
 
   async function open() {
-    const server = await withTimeout(device.gatt.connect(), connectTimeout, 'Der Pulsgurt ist nicht erreichbar.');
-    const service = await server.getPrimaryService(SERVICE);
-    const point = await service.getCharacteristic(MEASUREMENT);
-    point.addEventListener('characteristicvaluechanged', handleData);
+    const server = await step(device.gatt.connect(), connectTimeout, 'Der Pulsgurt ist nicht erreichbar.');
+    const service = await step(server.getPrimaryService(SERVICE));
+    const point = await step(service.getCharacteristic(MEASUREMENT));
     clearTimeout(silentTimer);
     silentTimer = setTimeout(() => {
       if (!active) return;
       log('Pulsgurt: verbunden, sendet aber keine Werte');
       onSilent();
     }, silentAfter);
-    await point.startNotifications();
+    await subscribe(point, handleData, { wait: subscribeWait, log });
     active = true;
   }
 
@@ -67,8 +67,10 @@ export function createHeart({ bluetooth, onData, onState, onSilent = () => {}, l
   }
 
   return {
-    async connect() {
-      const chosen = await bluetooth.requestDevice({ filters: [{ services: [SERVICE] }] });
+    async connect({ showAll = false } = {}) {
+      const chosen = await chooseDevice(bluetooth, showAll
+        ? { acceptAllDevices: true, optionalServices: [SERVICE] }
+        : { filters: [{ services: [SERVICE] }] }, log);
       device?.removeEventListener('gattserverdisconnected', handleLost);
       device = chosen;
       closing = false;

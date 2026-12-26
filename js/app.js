@@ -1,4 +1,5 @@
 // Oberfläche: Geräte verbinden, Training wählen, fahren.
+import { isIos } from './bluetooth.js';
 import { writeRide } from './db.js';
 import { initFtp } from './ftp-ui.js';
 import { initEditor } from './editor-ui.js';
@@ -56,7 +57,9 @@ function message(text, kind = '') {
 }
 
 // Der Bildschirm soll während der Fahrt anbleiben.
+const ios = isIos();
 async function keepScreenOn() {
+  if (state !== 'getrennt' && !document.hidden) dimBluefy(true);
   if (state === 'getrennt' || screenLock || document.hidden || !navigator.wakeLock) return;
   try {
     screenLock = await navigator.wakeLock.request('screen');
@@ -64,6 +67,19 @@ async function keepScreenOn() {
   } catch (e) {
     log(`Bildschirm anlassen: ${e.message}`);
   }
+}
+
+// Bluefy am iPhone hat dafür eine eigene Funktion.
+function dimBluefy(on) {
+  try {
+    navigator.bluetooth?.setScreenDimEnabled?.(on)?.catch?.(() => {});
+  } catch (e) {
+    log(`Bildschirm (Bluefy): ${e?.message ?? e}`);
+  }
+}
+function releaseScreen() {
+  screenLock?.release();
+  dimBluefy(false);
 }
 
 // --- Trainer ----------------------------------------------------------------
@@ -76,7 +92,7 @@ function showState(next, text) {
   $('connect').hidden = next !== 'getrennt';
   $('disconnect').hidden = next === 'getrennt' || next === 'verbindet';
   if (next !== 'getrennt') keepScreenOn();
-  else if (!ride) screenLock?.release();
+  else if (!ride) releaseScreen();
   if (text) message(text, 'bad');
   updateStart();
   if (ride) tick();
@@ -126,21 +142,27 @@ function showHeart({ bpm: beats, contact }) {
   $('heart-message').textContent = valid ? '' : 'Kein Hautkontakt. Elektroden befeuchten und Gurt enger stellen.';
 }
 
-const heart = createHeart({ bluetooth: navigator.bluetooth, onData: showHeart, onState: showHeartState, onSilent: () => { heartSilent = true; showHeartState('verbunden'); }, log });
-const trainer = createTrainer({ bluetooth: navigator.bluetooth, onData: showData, onState: showState, log });
+const subscribeWait = ios ? 2000 : undefined;
+const heart = createHeart({ subscribeWait, bluetooth: navigator.bluetooth, onData: showHeart, onState: showHeartState, onSilent: () => { heartSilent = true; showHeartState('verbunden'); }, log });
+const trainer = createTrainer({ subscribeWait, bluetooth: navigator.bluetooth, onData: showData, onState: showState, log });
 
+// Am iPhone fehlen Geräte manchmal in der gefilterten Liste. Beim nächsten Versuch zeigt sie deshalb alle.
+const ALL_HINT = ' Fehlte dein Gerät in der Liste? Weck es auf und tippe noch einmal, dann zeigt die Liste alle Geräte in der Nähe.';
+let showAllTrainers = false;
+let showAllHearts = false;
 async function run(action) {
   try {
     await action();
   } catch (e) {
-    if (e.name === 'NotFoundError') return message('Kein Gerät ausgewählt.');
+    if (e.name === 'NotFoundError') { showAllTrainers = ios; return message(`Kein Gerät ausgewählt.${ios ? ALL_HINT : ''}`); }
     log(`Fehler: ${e.name}: ${e.message}`);
     message(e.message, 'bad');
   }
 }
 const connect = () => run(async () => {
   message('');
-  $('device').textContent = (await trainer.connect()) || 'Trainer';
+  $('device').textContent = (await trainer.connect({ showAll: showAllTrainers })) || 'Trainer';
+  showAllTrainers = false;
   message('Verbunden.', 'good');
 });
 
@@ -318,7 +340,7 @@ async function finish() {
     rides.autoSend();
   }
   else { setView('setup'); showWorkout(); }
-  if (state === 'getrennt') screenLock?.release();
+  if (state === 'getrennt') releaseScreen();
   else await run(() => trainer.release());
   sent = null;
 }
@@ -361,10 +383,12 @@ $('heart-connect').addEventListener('click', async () => {
   heartSilent = false;
   $('heart-message').textContent = '';
   try {
-    $('heart-device').textContent = (await heart.connect()) || 'Pulsgurt';
+    $('heart-device').textContent = (await heart.connect({ showAll: showAllHearts })) || 'Pulsgurt';
+    showAllHearts = false;
   } catch (e) {
     if (e.name !== 'NotFoundError') log(`Pulsgurt: ${e.name}: ${e.message}`);
-    $('heart-message').textContent = e.name === 'NotFoundError' ? 'Kein Gurt ausgewählt.' : e.message;
+    else showAllHearts = ios;
+    $('heart-message').textContent = e.name === 'NotFoundError' ? `Kein Gurt ausgewählt.${ios ? ALL_HINT : ''}` : e.message;
   }
 });
 $('heart-disconnect').addEventListener('click', () => { heartSilent = false; heart.disconnect(); });
@@ -418,8 +442,19 @@ window.addEventListener('beforeunload', (e) => { if ((ride && ride.snapshot().st
 if (!navigator.bluetooth) {
   $('connect').disabled = true;
   $('heart-connect').disabled = true;
-  message('Dieser Browser kann kein Bluetooth. Bitte Chrome oder Edge am PC oder Chrome auf Android benutzen. Auf dem iPhone geht es nicht.', 'bad');
+  if (!ios) message('Dieser Browser kann kein Bluetooth. Bitte Chrome oder Edge am PC, Chrome auf Android oder Bluefy auf dem iPhone benutzen.', 'bad');
 }
+$('ios-help').hidden = !ios || Boolean(navigator.bluetooth);
+$('ios-ride').hidden = !ios || !navigator.bluetooth;
+$('ios-old').hidden = !ios || CSS.supports('color', 'light-dark(#fff, #000)');
+$('ios-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(location.origin + location.pathname);
+    $('ios-message').textContent = 'Adresse kopiert. Füge sie in Bluefy oben in die Adresszeile ein.';
+  } catch {
+    $('ios-message').textContent = `Gib diese Adresse in Bluefy ein: ${location.origin + location.pathname}`;
+  }
+});
 initShell({ onShow: (tab) => { if (tab === 'training') draw('preview', chosen()); } }); // vorher war die Grafik verdeckt
 showState('getrennt');
 showHeartState('getrennt');

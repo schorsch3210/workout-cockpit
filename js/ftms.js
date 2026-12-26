@@ -1,7 +1,9 @@
 // Bluetooth-Sprache der Smarttrainer (FTMS): reine Umrechnung, ohne Verbindung und ohne Oberfläche.
 
+import { uuid } from './bluetooth.js';
+
 export const FTMS = {
-  service: 0x1826, feature: 0x2acc, data: 0x2ad2, powerRange: 0x2ad8, control: 0x2ad9,
+  service: uuid(0x1826), feature: uuid(0x2acc), data: uuid(0x2ad2), powerRange: uuid(0x2ad8), control: uuid(0x2ad9),
 };
 export const OP = { requestControl: 0x00, reset: 0x01, setPower: 0x05, start: 0x07 };
 

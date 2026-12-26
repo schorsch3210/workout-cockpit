@@ -32,13 +32,28 @@
       </button>
     </header>
 
+    <section id="ios-help" class="stack" data-area="training" hidden>
+      <h2>Am iPhone und iPad fahren</h2>
+      <p>Safari und Chrome dürfen dort kein Bluetooth benutzen. Mit dem kostenlosen Browser „Bluefy“ geht es:</p>
+      <ol>
+        <li><a href="https://apps.apple.com/ch/app/bluefy-web-ble-browser/id1492822055" target="_blank" rel="noopener">Bluefy im App Store laden</a></li>
+        <li>Adresse vom Cockpit kopieren</li>
+        <li>Bluefy öffnen, Bluetooth erlauben und die Adresse einfügen</li>
+      </ol>
+      <button id="ios-copy" type="button">Adresse kopieren</button>
+      <p id="ios-message" class="message good" role="status"></p>
+      <p class="note">Richte Profil und FTP erst in Bluefy ein. Die Browser teilen ihre Daten nicht.</p>
+    </section>
+
     <section data-area="training">
       <h2 id="device">Trainer</h2>
+      <p id="ios-old" class="bad" hidden>Diese iOS-Version ist zu alt. Das Cockpit braucht mindestens iOS 17.5.</p>
       <p><span id="state" role="status"></span> <span id="test-power" class="note"></span></p>
       <button id="connect" type="button">Trainer verbinden</button>
       <button id="disconnect" class="secondary" type="button" hidden>Trennen</button>
       <p id="message" class="message" role="status"></p>
-      <p class="note hint">Verbinde den Trainer hier und nicht in den Windows-Einstellungen. Trenne vorher ROAM, Zwift und die Wahoo-App.</p>
+      <p class="note hint">Verbinde den Trainer hier und nicht in den Bluetooth-Einstellungen des Geräts. Trenne vorher ROAM, Zwift und die Wahoo-App.</p>
+      <p id="ios-ride" class="note hint" hidden>Am iPhone: Lass Bluefy während der Fahrt offen. Geht der Bildschirm aus, stell in den iPhone-Einstellungen unter „Anzeige &amp; Helligkeit“ die „Automatische Sperre“ auf „Nie“.</p>
     </section>
 
     <section data-area="training">
