@@ -18,7 +18,7 @@ export function parseBikeData(view) {
   const u16 = () => { const v = view.getUint16(at, true); at += 2; return v; };
   const s16 = () => { const v = view.getInt16(at, true); at += 2; return v; };
   const out = {};
-  if (!has(0)) out.speed = u16() / 100; // Bit 0 ist umgekehrt: 0 heisst „Tempo ist dabei“
+  if (!has(0)) out.speed = u16() / 100; // Bit 0 ist umgekehrt: 0 heißt „Tempo ist dabei“
   if (has(1)) skip(2);                  // Durchschnittstempo
   if (has(2)) out.cadence = u16() / 2;
   if (has(3)) skip(2);                  // Durchschnitt Trittfrequenz

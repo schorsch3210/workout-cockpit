@@ -33,7 +33,8 @@ test('Trainer wie in Bluefy: verbinden, Werte lesen, Watt vorgeben, neu verbinde
   await trainer.setPower(120);
   assert.deepEqual(fake.sent.at(-1), [5, 120, 0]);
   fake.device.gatt.disconnect();
-  await wait(80);
+  for (let i = 0; i < 200 && states.length < 4; i++) await wait(10); // auf einem langsamen PC dauert es länger
+  await wait(20);
   assert.deepEqual(states, ['verbindet', 'verbunden', 'sucht', 'verbunden']);
   assert.deepEqual(fake.sent.at(-1), [5, 120, 0]);
 });

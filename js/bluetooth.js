@@ -1,7 +1,7 @@
 // Unterschiede zwischen den Browsern beim Bluetooth. Auf iPhone und iPad geht es nur mit eigenen Browsern wie „Bluefy“.
 // Laut Berichten anderer Projekte (Dezember 2026) ist dort anders:
 // - Kennungen als Zahl werden abgelehnt, sie müssen ausgeschrieben sein.
-// - Fehler kommen als blosse Zahl oder ganz ohne Text. „Abgebrochen“ und „abgelehnt“ sehen gleich aus.
+// - Fehler kommen als bloße Zahl oder ganz ohne Text. „Abgebrochen“ und „abgelehnt“ sehen gleich aus.
 // - startNotifications() meldet sich oft nie zurück, obwohl die Werte kommen.
 import { withTimeout } from './timing.js';
 

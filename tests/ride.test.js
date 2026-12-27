@@ -28,7 +28,7 @@ test('rechnet Prozent und Watt in Vorgaben um, mit Runden und Zonen', () => {
   assert.deepEqual([parts[4].start, parts[4].label], [150, 'Zone 1']);
   assert.equal(rideParts(workout('W', step(60, 150)), 200)[0].from, 150);
 });
-test('fährt Blöcke der Reihe nach, Rampen steigen fliessend', () => {
+test('fährt Blöcke der Reihe nach, Rampen steigen fließend', () => {
   const go = rider(createRide(rideParts(workout('W', ramp(60, 100, 160), step(30, 200)), 200)));
   assert.equal(go(30).goal, 130);
   const second = go(40);

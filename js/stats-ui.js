@@ -60,7 +60,7 @@ function showMore(ride, stats, seconds) {
     stats.tss !== null && ['Belastung (TSS)', stats.tss, `${plan ? `Geplant: ${plan.tss}. ` : ''}Dauer und Anstrengung zusammen. 100 entspricht einer Stunde Vollgas.`],
     stats.intensity !== null && ['Intensität (IF)', `${stats.intensity} %`, `${plan ? `Geplant: ${plan.intensity} %. ` : ''}Anstrengung im Verhältnis zum FTP von ${ftp} W.`],
     ['Gewichtete Leistung (NP)', `${stats.normalized} W`, 'Durchschnitt, bei dem harte Abschnitte stärker zählen.'],
-    stats.variability !== null && ['Gleichmässigkeit (VI)', format(stats.variability, 2), '1,00 ist ganz gleichmässig. Bei Intervallen ist der Wert höher.'],
+    stats.variability !== null && ['Gleichmäßigkeit (VI)', format(stats.variability, 2), '1,00 ist ganz gleichmäßig. Bei Intervallen ist der Wert höher.'],
   ].filter(Boolean);
   $('more-short').hidden = seconds >= SHORT;
   $('more-values').replaceChildren(...items.map(([name, number, text]) => h('div', {}, h('dt', {}, name), h('dd', {}, String(number)), h('dd', { class: 'note' }, text))));

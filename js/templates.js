@@ -63,7 +63,7 @@ export const TEMPLATES = [
   },
   {
     name: 'Grundlage',
-    text: 'Ruhiges, gleichmässiges Fahren für die Ausdauer. Du kannst dich dabei gut unterhalten.',
+    text: 'Ruhiges, gleichmäßiges Fahren für die Ausdauer. Du kannst dich dabei gut unterhalten.',
     hr: true,
     variants: [60, 90, 120, 180].map((min) => ({
       label: `${min} min`,
@@ -72,7 +72,7 @@ export const TEMPLATES = [
   },
   { name: 'Tempo', text: 'Zügig, aber kontrolliert. Für längere Belastungen am Stück.', hr: true, variants: [tempo(2, 15, 5), tempo(3, 15, 5), tempo(3, 20, 5)] },
   { name: 'Sweet Spot', text: 'Knapp unter der Schwelle: viel Trainingsreiz bei noch guter Erholung.', hr: true, variants: [sweetspot(3, 10, 5), sweetspot(3, 15, 5), sweetspot(3, 20, 5)] },
-  { name: 'Schwelle', text: 'An deiner Dauerleistungsgrenze (FTP). Anstrengend, aber gleichmässig fahrbar.', hr: true, variants: [threshold(4, 8, 4), threshold(3, 12, 5), threshold(2, 20, 8)] },
+  { name: 'Schwelle', text: 'An deiner Dauerleistungsgrenze (FTP). Anstrengend, aber gleichmäßig fahrbar.', hr: true, variants: [threshold(4, 8, 4), threshold(3, 12, 5), threshold(2, 20, 8)] },
   { name: 'VO2max', text: 'Harte Intervalle für die maximale Sauerstoffaufnahme.', variants: [vo2max(5, 3, 3), vo2max(4, 4, 4), vo2max(5, 4, 4)] },
   { name: '30/30', text: '30 Sekunden hart, 30 Sekunden locker, in mehreren Serien.', variants: [shortIntervals(2, 8), shortIntervals(3, 8), shortIntervals(3, 10)] },
   { name: 'Sprints', text: 'Kurze, sehr harte Antritte mit langen Pausen. Der Trainer kann einige Sekunden brauchen, bis er die Watt erreicht.', variants: [sprints(6), sprints(8), sprints(10)] },

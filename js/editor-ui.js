@@ -82,7 +82,7 @@ export function initEditor({ onDone, onList }) {
       $('name').value = name;
       $('name').dispatchEvent(new Event('input', { bubbles: true }));
     }
-    say('own-message', `„${old}“ heisst jetzt „${name}“.`, 'good');
+    say('own-message', `„${old}“ heißt jetzt „${name}“.`, 'good');
     renderList();
     update();
     onList();

@@ -6,7 +6,7 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 
 ## Zusammenarbeit
 
-- Der Nutzer ist Anfänger: auf Deutsch antworten, einfach erklären. Oberfläche auf Deutsch (Schweizer „ss“).
+- Der Nutzer ist Anfänger: auf Deutsch antworten, einfach erklären. Oberfläche auf Deutsch, österreichische Schreibweise mit „ß“ (groß, heißt, gleichmäßig; aber dass, muss, lässt).
 - Planer und Cockpit sollen gleich aussehen und sich gleich bedienen lassen (Wunsch des Nutzers): Wer eine App kennt, soll auch die andere
   bedienen können. Vor Änderungen an der Oberfläche nachsehen, wie der Planer es löst. Zwei Designs wie dort: „Klassisch“
   (`css/style.css`, Grundlage) und „Glas“ (`css/glass.css`, Ergänzungen). Beide in hell und dunkel prüfen.
@@ -40,8 +40,9 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 ## Version
 
 - `js/version.js` enthält Nummer, Datum und „Was ist neu?“ (in der App unter „Mehr“). Vor jedem Veröffentlichen, das der Nutzer merkt:
-  Nummer erhöhen und Neuerungen in einfachen Worten eintragen, auch in `package.json` (ein Test vergleicht beide). Neue Funktion: 1.1, kleine Korrektur: 1.0.1.
-- Start mit 0.9. 1.0 wird es, wenn der Test am iPhone klappt und einige Wochen ohne Probleme gefahren wurde.
+  Nummer erhöhen und Neuerungen in einfachen Worten eintragen, auch in `package.json` (ein Test vergleicht beide). Bis 1.0 mit 0.9.1, 0.9.2 und so weiter,
+  danach neue Funktion: 1.1, kleine Korrektur: 1.0.1.
+- 1.0 wird es erst, wenn alles getestet ist und der Nutzer es sagt. Cockpit und Planer haben eigene Nummern.
 
 ## Befehle
 

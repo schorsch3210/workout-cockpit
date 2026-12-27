@@ -12,7 +12,7 @@ test('alle Dateien der App sind für den Start ohne Internet vorgemerkt', () => 
   assert.deepEqual([...listed].sort(), needed.sort());
 });
 
-test('Symbole im Manifest gibt es in der angegebenen Grösse', () => {
+test('Symbole im Manifest gibt es in der angegebenen Größe', () => {
   for (const icon of JSON.parse(read('manifest.webmanifest')).icons) {
     assert.ok(existsSync(new URL(icon.src, root)));
     const data = readFileSync(new URL(icon.src, root));

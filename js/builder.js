@@ -174,7 +174,7 @@ function editor(path, block) {
   form.append(
     h('label', { class: 'field wide' }, h('span', {}, 'Verlauf'),
       h('select', { onchange: setType, name: 'type' },
-        h('option', { value: 'step', selected: !isRamp }, 'Gleichmässig'),
+        h('option', { value: 'step', selected: !isRamp }, 'Gleichmäßig'),
         h('option', { value: 'ramp', selected: isRamp }, 'Rampe (in Stufen)'))),
     field('Dauer', shown(Math.floor(block.seconds / 60)), { unit: 'min', name: 'min', onchange: setDuration }),
     field('und', shown(block.seconds % 60), { unit: 's', name: 'sec', onchange: setDuration }),

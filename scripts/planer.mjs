@@ -41,7 +41,7 @@ export function startWith(next) {
 }
 
 // Das Aussehen des Planers gilt nur innerhalb von „main.edit“. „revert“ hebt dort zuerst die Regeln des Cockpits auf.
-// „:where(:scope)“: Das Kennzeichen für das Design steht ausserhalb von „main.edit“.
+// „:where(:scope)“: Das Kennzeichen für das Design steht außerhalb von „main.edit“.
 const editorCss = () => `/* ${NOTE} */
 @scope (main.edit) {
 :where(*:not(svg, svg *)) { all: revert; }

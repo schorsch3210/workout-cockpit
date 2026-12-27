@@ -11,7 +11,7 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
   Modus neuer Polar-Firmware (ab 4.1.10). Lösung laut Berichten: Firmware 4.3.2, dann in Polar Flow ausschalten.
 - [x] **2. Trainingsansicht:** Start, Pause, aktueller Block, Restzeit, Soll- und Ist-Watt, nächster Block.
   Am echten Kickr Core getestet, laut Nutzer „super“ (23.12.2026).
-  Regeln: Die Zeit läuft nur beim Treten. Steht sie, gibt die App 50 W vor. Rampen steigen fliessend.
+  Regeln: Die Zeit läuft nur beim Treten. Steht sie, gibt die App 50 W vor. Rampen steigen fließend.
 - [x] **3. Aufzeichnung:** Fahrt auf dem Gerät speichern, auch nach einem Abbruch. Zusammenfassung und Liste „Meine Fahrten“.
   Am echten Kickr getestet, auch am Android-Handy (zwei Fahrten, laut Nutzer „super funktioniert“, gemeldet am 26.12.2026).
   Regeln: Ein Messpunkt pro gefahrener Sekunde, gespeichert alle 5 s. Pausen zählen nicht, Rollen zählt als 0 W.
@@ -44,7 +44,7 @@ Schritt 2 erst beginnen, wenn die Testseite am echten Kickr zuverlässig läuft.
 - Nur Watt-Trainings. Dazu eventuell der ungefähre Pulsbereich als Orientierung, nicht bei kurzen Blöcken.
 - Design und Ansicht wie im Workout-Planer wählbar, Standard ist Glas und dunkel (Wunsch des Nutzers). Bereiche am Handy: Training, Fahrten, Mehr.
 - Automatisches Senden an Intervals.icu ist wählbar und zuerst aus, weil ein Radcomputer dieselbe Fahrt aufzeichnen könnte.
-- Intervals.icu „entweder oder“: Anmeldung (OAuth mit PKCE als „public client“, ohne eigenen Server) oder API-Schlüssel. Ohne Konto geht alles ausser dem Senden.
+- Intervals.icu „entweder oder“: Anmeldung (OAuth mit PKCE als „public client“, ohne eigenen Server) oder API-Schlüssel. Ohne Konto geht alles außer dem Senden.
   Der Anmeldeknopf ist gebaut, aber verborgen, bis `CLIENT_ID` in `js/login.js` eingetragen ist.
 - Hinweis in der App: während der Fahrt offen lassen.
 - Echte App für Android oder iPhone erst später, falls genug Interesse da ist.

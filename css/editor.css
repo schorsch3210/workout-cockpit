@@ -215,6 +215,10 @@ input, select { font-size: 1rem !important; } /* kleinere Schrift löst am iPhon
   #tabs svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }
 
+/* --- Was ist neu? --- */
+#news ul { display: grid; gap: .4rem; margin: .6rem 0 0; padding-left: 1.2rem; }
+#news h3 { margin: 1rem 0 0; font-size: 1rem; }
+
 /* --- Copyright --- */
 footer { margin: 1.25rem 0 0; text-align: center; color: var(--muted); font-size: .85rem; }
 footer p { margin: 0; }

@@ -5,7 +5,7 @@ export const EASY_WATTS = 50; // solange die Zeit steht
 const COAST_LIMIT = 4000;     // so lange (ms) darf man nicht treten, bevor die Zeit stehen bleibt
 const MAX_STEP = 5000;        // längere Lücken (z. B. PC im Ruhezustand) zählen nicht als gefahren
 
-// Alle Abschnitte in der Reihenfolge, wie sie gefahren werden. Rampen bleiben fliessend.
+// Alle Abschnitte in der Reihenfolge, wie sie gefahren werden. Rampen bleiben fließend.
 export function rideParts(workout, ftp) {
   const bounds = zoneBounds('POWER');
   const parts = [];

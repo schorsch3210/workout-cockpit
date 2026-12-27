@@ -38,5 +38,5 @@ server.on('error', (e) => {
   process.exit(1);
 });
 server.listen(PORT, 'localhost', () => {
-  console.log(`App läuft: http://localhost:${PORT}  (Beenden: dieses Fenster schliessen)`);
+  console.log(`App läuft: http://localhost:${PORT}  (Beenden: dieses Fenster schließen)`);
 });
