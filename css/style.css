@@ -86,7 +86,8 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .stats tbody tr { border-top: 1px solid var(--line); }
 .stats th[scope=row] { color: var(--text); font-size: 1rem; text-align: left; }
 .stats tbody td { width: 34%; padding: .45rem 0; font-size: 1.25rem; font-weight: 600; text-align: right; white-space: nowrap; }
-.stats small { color: var(--muted); font-size: .8rem; font-weight: 400; }
+.cell { display: grid; grid-template-columns: 1fr 2.6rem; align-items: baseline; column-gap: .3rem; }
+.stats small { text-align: left; color: var(--muted); font-size: .8rem; font-weight: 400; }
 #sum-energy { margin-bottom: 0; }
 #course svg { display: block; }
 .course { fill: var(--zone); shape-rendering: crispEdges; }

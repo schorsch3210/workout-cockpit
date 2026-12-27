@@ -44,13 +44,14 @@ function drawCourse(points, ftp, width) {
 
 function showTable(sum) {
   const rows = [
-    ['Watt', sum.power, sum.maxPower, 'W', 0],
-    ['Puls', sum.heart, sum.maxHeart, 'bpm', 0],
-    ['Trittfrequenz', sum.cadence, sum.maxCadence, 'U/min', 0],
-    ['Tempo', sum.speed, sum.maxSpeed, 'km/h', 1],
+    ['Watt', sum.power, sum.maxPower, 'W'],
+    ['Puls', sum.heart, sum.maxHeart, 'bpm'],
+    ['Trittfrequenz', sum.cadence, sum.maxCadence, 'U/min'],
+    ['Tempo', sum.speed, sum.maxSpeed, 'km/h'],
   ].filter(([name, mean]) => mean !== null || name === 'Watt');
-  const cell = (number, unit, digits) => h('td', {}, number === null ? '–' : [format(number, digits), ' ', h('small', {}, unit)]);
-  $('sum-table').replaceChildren(...rows.map(([name, mean, max, unit, digits]) => h('tr', {}, h('th', { scope: 'row' }, name), cell(mean, unit, digits), cell(max, unit, digits))));
+  // Zahl und Einheit in eigenen Spalten, damit die Einerstellen untereinander stehen
+  const cell = (number, unit) => h('td', {}, h('span', { class: 'cell' }, h('span', {}, number === null ? '–' : format(number)), number !== null && [' ', h('small', {}, unit)]));
+  $('sum-table').replaceChildren(...rows.map(([name, mean, max, unit]) => h('tr', {}, h('th', { scope: 'row' }, name), cell(mean, unit), cell(max, unit))));
 }
 
 function showMore(ride, stats, seconds) {
