@@ -26,13 +26,13 @@ test('ein Messpunkt pro gefahrener Sekunde, Pausen fehlen', () => {
   go(30, { riding: false });
   go(5, { watts: 210 });
   assert.equal(rec.points.length, 15);
-  assert.deepEqual(rec.points[0], [T0 / 1000 + 1, 150, 160, 90, null]);
+  assert.deepEqual(rec.points[0], [T0 / 1000 + 1, 150, 160, 90, null, null]);
   assert.equal(rec.points[10][0] - rec.points[9][0], 31);
   assert.equal(summarize(rec.points).power, 170);
 });
 test('Rollen zählt bei Watt als 0, nicht bei der Trittfrequenz', () => {
   const s = summarize([[1, 200, 1, 80, 140], [2, 0, 1, 0, 150], [3, null, 1, null, null]]);
-  assert.deepEqual(s, { seconds: 3, power: 100, maxPower: 200, cadence: 80, heart: 145 });
+  assert.deepEqual(s, { seconds: 3, power: 100, maxPower: 200, cadence: 80, maxCadence: 80, heart: 145, maxHeart: 150, speed: null, maxSpeed: null, distance: null });
   assert.equal(summarize([]).power, null);
 });
 test('ohne neue Messwerte bleibt der Wert leer, lange Lücken zählen höchstens fünf Sekunden', () => {

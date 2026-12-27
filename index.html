@@ -309,11 +309,28 @@
       <p id="sum-date" class="note"></p>
       <dl class="values">
         <div class="main"><dt>Dauer</dt><dd id="sum-time"></dd></div>
-        <div class="main"><dt>Durchschnitt</dt><dd id="sum-power"></dd></div>
-        <div><dt>Trittfrequenz</dt><dd id="sum-cadence"></dd></div>
-        <div><dt>Puls</dt><dd id="sum-heart"></dd></div>
+        <div class="main"><dt>Strecke</dt><dd id="sum-distance"></dd></div>
       </dl>
-      <p class="note hint">Pausen zählen nicht mit. Die Trittfrequenz gilt für die Zeit, in der du getreten hast.</p>
+      <table class="stats">
+        <thead><tr><td></td><th scope="col"><abbr title="Durchschnitt">Ø</abbr></th><th scope="col"><abbr title="Maximum">max.</abbr></th></tr></thead>
+        <tbody id="sum-table"></tbody>
+      </table>
+      <p id="sum-energy"></p>
+      <p class="note">Pausen zählen nicht mit. Bei der Trittfrequenz zählt für Ø nur die Zeit, in der du getreten hast. <span id="sum-speed-note">Tempo und Strecke sind Richtwerte vom Trainer und nicht mit draussen vergleichbar.</span></p>
+    </section>
+    <section id="course-section">
+      <h2>Verlauf</h2>
+      <div id="course"></div>
+      <p class="legend note"><span><i class="ridden"></i>Gefahren (Farbe = Zone)</span> <span><i class="planned"></i>Vorgabe</span> <span id="course-heart"><i class="beats"></i>Puls</span></p>
+    </section>
+    <section id="more-section">
+      <details id="more">
+        <summary>Mehr Werte für Fortgeschrittene</summary>
+        <p id="more-short" class="note">Bei Fahrten unter 20 Minuten sagen diese vier Werte wenig aus.</p>
+        <dl id="more-values"></dl>
+        <h3>Zeit in den Zonen</h3>
+        <ul id="more-zones"></ul>
+      </details>
     </section>
     <section id="ftp-after" class="stack" hidden>
       <h2 id="ftp-title"></h2>

@@ -4,7 +4,7 @@ import { h } from './dom.js';
 import { forgetOwn } from './own.js';
 import { removeAccess } from './intervals.js';
 import { activeProfile, addProfile, listProfiles, ownerOf, removeProfile, renameProfile, setActive } from './profiles.js';
-import { forgetFtp } from './store.js';
+import { forgetFtp, forgetMore } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const CHOSEN = 'cockpit-chosen'; // nach dem Neuladen im selben Fenster nicht noch einmal fragen
@@ -80,6 +80,7 @@ export function initProfiles({ onSwitch, log }) {
       for (const ride of own) await deleteRide(ride.id);
       removeAccess(id);
       forgetFtp(id);
+      forgetMore(id);
       forgetOwn(id);
       removeProfile(id);
       say('profile-message', `„${name}“ ist gelöscht.`, 'good');

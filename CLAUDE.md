@@ -19,7 +19,7 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 - `js/ftms.js` (Bluetooth-Daten umrechnen, rein), `js/trainer.js` (Verbindung und Befehle), `js/heart.js` (Pulsgurt, nur Anzeige),
   `js/timing.js` (Warten), `js/ride.js` (Ablauf des Trainings, rein), `js/ticker.js` (Taktgeber),
   `js/store.js` (FTP, Trainingsauswahl), `js/app.js` (Oberfläche),
-  `js/record.js` (Aufzeichnung, rein), `js/db.js` (Speicher im Browser), `js/fit.js` (FIT-Datei, rein), `js/intervals.js` (Senden an Intervals.icu), `js/login.js` (Anmeldung dort),
+  `js/record.js` (Aufzeichnung, rein), `js/db.js` (Speicher im Browser), `js/stats.js` (Kennzahlen, rein) und `js/stats-ui.js` (Auswertung einer Fahrt), `js/fit.js` (FIT-Datei, rein), `js/intervals.js` (Senden an Intervals.icu), `js/login.js` (Anmeldung dort),
   `js/profiles.js` und `js/profiles-ui.js` (Fahrerprofile; `js/profile.js` ist dagegen die Grafik), `js/rides-ui.js` (Liste, Zusammenfassung, Export), `js/ftp.js` (Schätzung, Anpassung, Stufentest, rein), `js/ftp-ui.js` (Oberfläche dazu), `js/theme.js` (Design und Ansicht, Standard Glas und dunkel).
 - Alles Persönliche hängt am Fahrerprofil: Einträge im Browser über `keyFor(…)`, Fahrten über `ownerOf(ride)`. Profil 1 benutzt die Namen ohne Zusatz.
 - Der Zugang zu Intervals.icu (Anmeldung oder Schlüssel) liegt nur im `localStorage`, nie in Code, Commits, Protokoll oder Adressen.

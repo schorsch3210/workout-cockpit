@@ -2,24 +2,36 @@
 const MAX_GAP = 5000;    // wie in ride.js: längere Lücken zählen nicht als gefahren
 const SAVE_EVERY = 5;    // Sekunden
 
-// Ein Messpunkt: [Zeitpunkt in Unix-Sekunden, Watt, Soll-Watt, Trittfrequenz, Puls]. Fehlende Werte sind null.
+// Ein Messpunkt: [Zeitpunkt in Unix-Sekunden, Watt, Soll-Watt, Trittfrequenz, Puls, km/h]. Fehlende Werte sind null.
+// Das Tempo fehlt bei Fahrten vor dem 27.12.2026.
 const mean = (values) => (values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null);
-const column = (points, index) => points.map((p) => p[index]).filter((v) => v !== null);
+const column = (points, index) => points.map((p) => p[index]).filter((v) => v !== null && v !== undefined);
+const largest = (values) => (values.length ? values.reduce((a, b) => Math.max(a, b)) : null);
 
 export function summarize(points) {
   const watts = column(points, 1);
+  const rpm = column(points, 3);
+  const beats = column(points, 4);
+  const speeds = column(points, 5);
+  const meters = speeds.reduce((sum, v) => sum + v / 3.6, 0);
   return {
     seconds: points.length,
     power: mean(watts),
-    maxPower: watts.length ? watts.reduce((a, b) => Math.max(a, b)) : null,
-    cadence: mean(column(points, 3).filter((v) => v > 0)), // nur solange getreten wird
-    heart: mean(column(points, 4)),
+    maxPower: largest(watts),
+    cadence: mean(rpm.filter((v) => v > 0)), // nur solange getreten wird
+    maxCadence: largest(rpm),
+    heart: mean(beats),
+    maxHeart: largest(beats),
+    speed: speeds.length ? (meters / speeds.length) * 3.6 : null,
+    maxSpeed: largest(speeds),
+    distance: speeds.length ? Math.round(meters) : null, // Meter
   };
 }
 
+// plan: geplante Belastung { tss, intensity }, falls bekannt
 // status: 'offen' (läuft noch oder wurde abgebrochen) | 'fertig' | 'beendet' (vorzeitig)
 // write(ride, from, points) speichert die Übersicht und die neuen Punkte ab Nummer from.
-export function createRecording({ name, ftp, profile = 1, write, onSaved = () => {} }) {
+export function createRecording({ name, ftp, plan, profile = 1, write, onSaved = () => {} }) {
   const points = [];
   let id = null;
   let status = 'offen';
@@ -37,7 +49,7 @@ export function createRecording({ name, ftp, profile = 1, write, onSaved = () =>
       const from = saved;
       const part = points.slice(from);
       const now = status;
-      await write({ id, name, ftp, profile, status: now, ...summarize(points.slice(0, from + part.length)) }, from, part);
+      await write({ id, name, ftp, plan, profile, status: now, ...summarize(points.slice(0, from + part.length)) }, from, part);
       saved = from + part.length;
       savedStatus = now;
       onSaved(null);
@@ -53,7 +65,7 @@ export function createRecording({ name, ftp, profile = 1, write, onSaved = () =>
       latest = { watts, now };
     },
     // riding: lief die Trainingszeit seit dem letzten Aufruf?
-    update({ now, riding, goal, cadence = null, heart = null }) {
+    update({ now, riding, goal, cadence = null, heart = null, speed = null }) {
       if (status !== 'offen') return;
       if (riding && last !== null) carry += Math.min(now - last, MAX_GAP);
       last = now;
@@ -67,7 +79,7 @@ export function createRecording({ name, ftp, profile = 1, write, onSaved = () =>
       const before = points.length;
       for (let i = count - 1; i >= 0; i--) {
         const at = Math.max(Math.round(now / 1000) - i, (points.at(-1)?.[0] ?? 0) + 1);
-        points.push([at, watts, goal, cadence === null ? null : Math.round(cadence), heart]);
+        points.push([at, watts, goal, cadence === null ? null : Math.round(cadence), heart, speed]);
       }
       if (before === 0 || points.length - saved >= SAVE_EVERY) flush();
     },

@@ -7,6 +7,7 @@ import { CLIENT_ID, beginLogin, finishLogin } from './login.js';
 import { isIos } from './bluetooth.js';
 import { activeProfile, listProfiles, ownerOf } from './profiles.js';
 import { clock } from './ride.js';
+import { initStats } from './stats-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const AUTO_MIN = 60; // Sekunden, kürzere Fahrten sind meist nur Versuche
@@ -25,6 +26,7 @@ function fileName({ id, ...ride }) {
 
 export function initRides({ setView, onBack, onLogin, log }) {
   let ride = null;
+  const stats = initStats();
   let deleteAsked = 0;
   let sending = false;
 
@@ -60,15 +62,12 @@ export function initRides({ setView, onBack, onLogin, log }) {
   async function open(id) {
     ride = await getRide(id);
     if (!ride) return back();
+    const points = await readPoints(id).catch((e) => { log(`Messwerte laden: ${e.message}`); return []; });
     deleteAsked = 0;
     $('ftp-after').hidden = true; // die Frage kommt nur direkt nach der Fahrt
     $('sum-name').textContent = ride.name;
     $('sum-date').textContent = `${date(ride.id)} · ${STATUS[ride.status]}`;
-    $('sum-time').textContent = clock(ride.seconds);
-    $('sum-power').textContent = value(ride.power, 'W');
-    $('sum-cadence').textContent = value(ride.cadence, 'U/min');
-    $('sum-heart').textContent = value(ride.heart, 'bpm');
-    $('sum-heart').parentElement.hidden = ride.heart === null;
+    stats.fill(ride, points);
     $('delete').textContent = 'Fahrt löschen';
     say('sum-message', '');
     const people = listProfiles();

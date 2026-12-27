@@ -15,6 +15,9 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
 - [x] **3. Aufzeichnung:** Fahrt auf dem Gerät speichern, auch nach einem Abbruch. Zusammenfassung und Liste „Meine Fahrten“.
   Am echten Kickr getestet, auch am Android-Handy (zwei Fahrten, laut Nutzer „super funktioniert“, gemeldet am 26.12.2026).
   Regeln: Ein Messpunkt pro gefahrener Sekunde, gespeichert alle 5 s. Pausen zählen nicht, Rollen zählt als 0 W.
+- [x] **Auswertung:** Ø und max. für Watt, Puls, Trittfrequenz und Tempo, Strecke, Energie, Verlauf. Für Fortgeschrittene zum Ausklappen
+  TSS, IF, NP, VI und Zeit in den Zonen (Wunsch des Nutzers, 27.12.2026). Alles aus den Messpunkten berechnet, gilt also auch für alte
+  Fahrten. Tempo und Strecke erst ab dem 27.12.2026, es sind Richtwerte vom Trainer. Sie stehen auch in der FIT-Datei.
 - [x] **4. Export (freiwillig):** Senden an Intervals.icu und FIT-Datei für Garmin Connect, Strava und andere.
   FIT-Datei mit dem Garmin-SDK geprüft, echtes Senden an Intervals.icu klappt (26.12.2026).
   Kein direktes Senden an Garmin (Zugang nur für Firmen), Wahoo oder Suunto (bräuchte Anmeldung über einen eigenen Server oder Partnerzugang).

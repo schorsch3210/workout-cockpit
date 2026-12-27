@@ -35,6 +35,7 @@ let lastPedal = -Infinity;
 let recentPower = []; // Messwerte der letzten drei Sekunden, damit die Anzeige ruhiger ist
 let lastHeart = 0;
 let cadence = null;     // letzte Trittfrequenz mit Zeitpunkt
+let speed = null;       // letztes Tempo mit Zeitpunkt
 let bpm = null;         // letzter gültiger Puls
 let recording = null;
 let screenLock = null;
@@ -109,6 +110,7 @@ function showData(data) {
     $('power').textContent = mean;
     $('test-power').textContent = `${mean} W`;
   }
+  if (data.speed !== undefined) speed = { value: data.speed, at: now };
   if (data.cadence !== undefined) {
     cadence = { value: data.cadence, at: now };
     $('cadence').textContent = Math.round(data.cadence);
@@ -285,6 +287,7 @@ function tick() {
     riding: before === 'running',
     cadence: cadence && now - cadence.at < 4000 ? cadence.value : null,
     heart: now - lastHeart < 6000 ? bpm : null,
+    speed: speed && now - speed.at < 4000 ? speed.value : null,
   });
   if (rideState === 'done') recording.finish('fertig');
   if (rideState !== before) log(`Training: ${RIDE_STATES[rideState] || 'läuft'}`);
@@ -304,7 +307,7 @@ function start() {
   ride = createRide(rideParts(workout, ftp));
   $('save-warning').hidden = true;
   recording = createRecording({
-    name: workout.name, ftp, profile: activeProfile().id, write: writeRide,
+    name: workout.name, ftp, plan: workout.test ? undefined : estimateLoad(workout, ftp), profile: activeProfile().id, write: writeRide,
     onSaved: (error) => {
       if (error) log(`Speichern: ${error.message}`);
       $('save-warning').hidden = !error;

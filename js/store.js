@@ -10,6 +10,12 @@ export function loadFtp() {
   return validFtp(ftp) ? ftp : null;
 }
 export const saveFtp = (ftp) => localStorage.setItem(keyFor(FTP_KEY), String(ftp));
+// War „Mehr Werte“ in der Auswertung zuletzt aufgeklappt?
+const MORE_KEY = 'cockpit-more-values';
+export const loadMore = () => localStorage.getItem(keyFor(MORE_KEY)) === 'ja';
+export const saveMore = (open) => (open ? localStorage.setItem(keyFor(MORE_KEY), 'ja') : localStorage.removeItem(keyFor(MORE_KEY)));
+export const forgetMore = (profile) => localStorage.removeItem(keyFor(MORE_KEY, profile));
+
 export const forgetFtp = (profile) => localStorage.removeItem(keyFor(FTP_KEY, profile));
 export const validFtp = (ftp) => Number.isInteger(ftp) && ftp >= 50 && ftp <= 600;
 

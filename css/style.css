@@ -78,7 +78,36 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .ride-item { display: grid; text-align: left; }
 .ride-item span { color: var(--muted); font-size: .85rem; font-weight: 400; }
 .summary .main dd { font-size: 2.6rem; }
-.summary dd { font-size: 1.7rem; }
+
+/* --- Auswertung --- */
+.stats { width: 100%; margin-top: .8rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.stats th { padding: .3rem 0; color: var(--muted); font-size: .9rem; font-weight: 400; text-align: right; }
+.stats abbr { text-decoration: none; }
+.stats tbody tr { border-top: 1px solid var(--line); }
+.stats th[scope=row] { color: var(--text); font-size: 1rem; text-align: left; }
+.stats tbody td { width: 34%; padding: .45rem 0; font-size: 1.25rem; font-weight: 600; text-align: right; white-space: nowrap; }
+.stats small { color: var(--muted); font-size: .8rem; font-weight: 400; }
+#sum-energy { margin-bottom: 0; }
+#course svg { display: block; }
+.course { fill: var(--zone); shape-rendering: crispEdges; }
+.course-goal, .course-heart { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; }
+.course-heart { stroke: var(--bad); stroke-width: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .5rem 0 0; }
+.legend i { display: inline-block; width: .9rem; height: .25rem; margin-right: .4rem; border-radius: 2px; vertical-align: middle; }
+.ridden { background: linear-gradient(90deg, var(--z1), var(--z2), var(--z3)); }
+.planned { background: var(--text); }
+.beats { background: var(--bad); }
+#more-values { display: grid; gap: .9rem; margin: .8rem 0 0; }
+#more-values > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 .8rem; }
+#more-values dt { color: var(--text); font-size: 1rem; }
+#more-values dd { font-size: 1.25rem; font-weight: 600; }
+#more-values dd.note { grid-column: 1 / -1; font-size: .85rem; font-weight: 400; letter-spacing: normal; line-height: 1.4; }
+#more h3 { margin: 1.1rem 0 .4rem; font-size: 1rem; }
+#more-short { margin: .6rem 0 0; }
+#more-zones { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; font-size: .9rem; font-variant-numeric: tabular-nums; }
+#more-zones li { display: grid; grid-template-columns: 3.6rem 1fr 3.8rem; align-items: center; gap: .6rem; }
+#more-zones li > :last-child { text-align: right; }
+#more-zones i { display: block; min-width: 3px; height: .7rem; border-radius: .35rem; background: var(--zone); }
 .stack { display: grid; gap: .7rem; }
 .stack p { margin: 0; }
 
