@@ -17,6 +17,7 @@ import { initRides } from './rides-ui.js';
 import { initShell, showTab } from './shell.js';
 import { GROUPS, loadFtp, saveFtp, validFtp } from './store.js';
 import { createTrainer } from './trainer.js';
+import { VERSION, VERSIONS, VERSION_DATE } from './version.js';
 
 const $ = (id) => document.getElementById(id);
 const STATES = { getrennt: 'Nicht verbunden', verbindet: 'Verbinde …', verbunden: 'Verbunden', sucht: 'Verbindung weg, suche den Trainer …' };
@@ -52,6 +53,12 @@ function log(text) {
   if (lines.length > 500) lines.shift();
   $('log').textContent = lines.join('\n');
 }
+log(`Workout-Cockpit ${VERSION} vom ${VERSION_DATE}`);
+$('version').textContent = `Version ${VERSION} vom ${VERSION_DATE}`;
+$('news').replaceChildren(...VERSIONS.flatMap(({ version, date, news }, i) => [
+  i > 0 && h('h3', {}, `Version ${version} vom ${date}`),
+  h('ul', {}, news.map((text) => h('li', {}, text))),
+].filter(Boolean)));
 function message(text, kind = '') {
   $('message').textContent = text;
   $('message').className = `message ${kind}`;

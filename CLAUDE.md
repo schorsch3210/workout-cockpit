@@ -37,6 +37,12 @@ unberührt. Schritte und Entscheidungen: `PLAN.md`.
 - Vorgaben nur in Watt (ERG-Modus). Puls ist höchstens eine Anzeige.
 - Beim Fahren muss die App offen und sichtbar sein, darauf in der App hinweisen.
 
+## Version
+
+- `js/version.js` enthält Nummer, Datum und „Was ist neu?“ (in der App unter „Mehr“). Vor jedem Veröffentlichen, das der Nutzer merkt:
+  Nummer erhöhen und Neuerungen in einfachen Worten eintragen, auch in `package.json` (ein Test vergleicht beide). Neue Funktion: 1.1, kleine Korrektur: 1.0.1.
+- Start mit 0.9. 1.0 wird es, wenn der Test am iPhone klappt und einige Wochen ohne Probleme gefahren wurde.
+
 ## Befehle
 
 - Starten: `start.bat` oder `node scripts/server.mjs`, dann http://localhost:5174

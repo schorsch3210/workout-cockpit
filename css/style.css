@@ -79,6 +79,10 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .ride-item span { color: var(--muted); font-size: .85rem; font-weight: 400; }
 .summary .main dd { font-size: 2.6rem; }
 
+/* --- Was ist neu? --- */
+#news ul { display: grid; gap: .4rem; margin: .6rem 0 0; padding-left: 1.2rem; }
+#news h3 { margin: 1rem 0 0; font-size: 1rem; }
+
 /* --- Auswertung --- */
 .stats { width: 100%; margin-top: .8rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .stats th { padding: .3rem 0; color: var(--muted); font-size: .9rem; font-weight: 400; text-align: right; }
