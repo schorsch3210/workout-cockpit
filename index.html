@@ -81,7 +81,7 @@
           </fieldset>
           <button type="submit">Startwert eintragen</button>
           <p id="estimate" class="message" role="status"></p>
-          <p class="note">Dein Gewicht wird nicht gespeichert. Genauer geht es später mit dem „Stufentest“ in der Trainingsliste.</p>
+          <p class="note">Dein Gewicht wird nicht gespeichert. Genauer geht es später mit dem „Rampentest (FTP-Test)“ in der Trainingsliste.</p>
         </form>
       </details>
       <p id="facts" class="facts"></p>
@@ -91,7 +91,10 @@
       </div>
       <div id="preview" class="profile"></div>
       <p id="preview-info" class="bar-info"></p>
-      <button id="edit" class="secondary" type="button">Training bearbeiten</button>
+      <div id="own-row">
+        <button id="edit" class="secondary" type="button">Training bearbeiten</button>
+        <button id="own-delete" class="secondary" type="button" aria-label="Eigenes Training löschen" hidden>Löschen</button>
+      </div>
       <p id="own-saved" class="message good" role="status"></p>
       <button id="start" type="button">Training starten</button>
       <p id="start-hint" class="message note"></p>
@@ -164,6 +167,11 @@
         <button id="key-remove" class="secondary" type="button">Schlüssel entfernen</button>
       </div>
       <p id="key-message" class="message" role="status"></p>
+    </section>
+
+    <section data-area="more">
+      <h2>Anleitung</h2>
+      <button id="guide-open" class="secondary" type="button">So funktioniert’s</button>
     </section>
 
     <section data-area="more">
@@ -328,8 +336,12 @@
     </section>
     <section id="course-section">
       <h2>Verlauf</h2>
+      <div class="course-top">
+        <p id="course-hint" class="note">Berühre die Grafik oder wische darüber, um die Werte zu sehen.</p>
+        <div id="course-values" hidden></div>
+      </div>
       <div id="course"></div>
-      <p class="legend note"><span><i class="ridden"></i>Gefahren (Farbe = Zone)</span> <span><i class="planned"></i>Vorgabe</span> <span id="course-heart"><i class="beats"></i>Puls</span></p>
+      <p class="legend note"><span><i class="ridden"></i>Gefahren (Farbe = Zone)</span> <span><i class="planned"></i>Vorgabe</span></p>
     </section>
     <section id="more-section">
       <details id="more">
@@ -379,7 +391,29 @@
       <button class="secondary" type="submit">Anlegen</button>
       <p id="person-message" class="message" role="status"></p>
     </form>
+    <button id="people-guide" class="secondary" type="button">So funktioniert’s</button>
     <button id="people-close" class="secondary" type="button">Schließen</button>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">So funktioniert’s</h2>
+    <ol>
+      <li><strong>Profil wählen</strong> Tippe oben rechts auf den Namen. Jede Person hat ihren eigenen FTP und ihre eigenen Fahrten.</li>
+      <li><strong>FTP eintragen</strong> Danach richten sich die Watt in allen Trainings. Kennst du ihn nicht, tippe auf „Ich kenne meinen FTP nicht“.</li>
+      <li><strong>Trainer verbinden</strong> Tritt kurz, damit er aufwacht, und tippe auf „Trainer verbinden“. Einen Pulsgurt kannst du dazu verbinden, musst aber nicht.</li>
+      <li><strong>Training wählen und losfahren</strong> Der Trainer stellt die Watt selbst ein. Du trittst einfach gleichmäßig weiter.</li>
+      <li><strong>Auswertung ansehen</strong> Jede Fahrt wird gespeichert. Du findest sie unter „Meine Fahrten“.</li>
+    </ol>
+    <h3>Häufige Fragen</h3>
+    <details><summary>Was ist der FTP?</summary><p>Die Leistung in Watt, die du etwa eine Stunde durchhältst. Genau bestimmst du ihn mit dem „Rampentest (FTP-Test)“ in der Trainingsliste.</p></details>
+    <details><summary>Der Trainer wird nicht gefunden</summary><p>Tritt ein paar Umdrehungen und versuche es noch einmal. Schließe andere Apps wie Zwift oder die Wahoo-App, auch auf anderen Geräten. Der Trainer kann nur mit einer App verbunden sein.</p></details>
+    <details><summary>Warum steht die Zeit?</summary><p>Sie läuft nur, solange du trittst. Tritt weiter, dann geht es an derselben Stelle weiter.</p></details>
+    <details><summary>Es ist zu schwer oder zu leicht</summary><p>Tippe während der Fahrt auf „−5 %“ oder „+5 %“. Nach der Fahrt fragt das Cockpit, wie es war, und schlägt bei Bedarf einen neuen FTP vor.</p></details>
+    <details><summary>Kann ich eigene Trainings machen?</summary><p>Ja. Wähle ein Training aus, tippe auf „Training bearbeiten“ und speichere deine Fassung in „Eigene Trainings“.</p></details>
+    <details><summary>Geht es am iPhone?</summary><p>Ja, mit dem kostenlosen Browser „Bluefy“. Öffne das Cockpit am iPhone, dann siehst du, wie es geht.</p></details>
+    <details><summary>Wo liegen meine Daten?</summary><p>Nur auf diesem Gerät. Wenn du möchtest, kannst du Fahrten an Intervals.icu senden oder als FIT-Datei speichern.</p></details>
+    <p class="note">Lass das Cockpit während der Fahrt offen und sichtbar.</p>
+    <button id="guide-close" type="button">Alles klar</button>
   </dialog>
 </body>
 </html>

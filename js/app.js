@@ -2,9 +2,10 @@
 import { isIos } from './bluetooth.js';
 import { writeRide } from './db.js';
 import { initFtp } from './ftp-ui.js';
-import { initEditor } from './editor-ui.js';
+import { confirmDelete, initEditor } from './editor-ui.js';
 import { createHeart } from './heart.js';
 import { h } from './dom.js';
+import { guideAtStart } from './guide.js';
 import { describeCadence, formatDuration, segments } from './edit.js';
 import { estimateLoad, totalSeconds } from './model.js';
 import { drawProfile } from './profile.js';
@@ -226,6 +227,7 @@ function showWorkout() {
   const load = estimateLoad(workout, ftp);
   $('test-note').hidden = !workout.test;
   $('edit').hidden = Boolean(workout.test); // sein Ablauf gehört zur Auswertung
+  $('own-delete').hidden = !workout.id; // nur eigene Trainings
   $('facts').textContent = workout.test ? 'Dauer: meist 15 bis 25 min' : [formatDuration(totalSeconds(workout)), load && `Belastung ${load.tss} TSS`, load && `Intensität ${load.intensity} %`].filter(Boolean).join(' · ');
   $('preview-info').textContent = BAR_HINT;
   draw('preview', workout);
@@ -234,7 +236,7 @@ function showWorkout() {
 
 // --- Fahren -----------------------------------------------------------------
 
-// Läuft gerade eine Stufe im Stufentest? Dann genügt zum Beenden ein Tippen.
+// Läuft gerade eine Stufe im Rampentest? Dann genügt zum Beenden ein Tippen.
 const isTesting = (now) => Boolean(chosen().test) && now.index > 0 && now.state !== 'done';
 
 function showRide() {
@@ -314,7 +316,7 @@ function start() {
   ride = createRide(rideParts(workout, ftp));
   $('save-warning').hidden = true;
   recording = createRecording({
-    name: workout.name, ftp, plan: workout.test ? undefined : estimateLoad(workout, ftp), profile: activeProfile().id, write: writeRide,
+    name: workout.name, ftp, plan: workout.test ? undefined : estimateLoad(workout, ftp), test: workout.test, profile: activeProfile().id, write: writeRide,
     onSaved: (error) => {
       if (error) log(`Speichern: ${error.message}`);
       $('save-warning').hidden = !error;
@@ -345,8 +347,8 @@ async function finish() {
   askedAt = 0;
   await done.flush();
   if (done.id && $('save-warning').hidden) {
-    await rides.open(done.id);
-    fitness.afterRide({ workout, points: done.points, ftp, factor, intensity: estimateLoad(workout, ftp).intensity, part: end.index, complete: end.state === 'done' });
+    await rides.open(done.id, true);
+    if (!workout.test) fitness.afterRide({ points: done.points, ftp, factor, intensity: estimateLoad(workout, ftp).intensity });
     rides.autoSend();
   }
   else { setView('setup'); showWorkout(); }
@@ -370,8 +372,20 @@ $('edit').addEventListener('click', () => {
   setView('edit'); // zuerst zeigen, sonst fehlt der Grafik die Breite
   editor.open(chosen(), ftp);
 });
+$('own-delete').addEventListener('click', () => {
+  const { id, name } = chosen();
+  try {
+    if (!confirmDelete({ id, name })) return;
+    fillWorkouts();
+    showWorkout();
+    $('own-saved').textContent = `„${name}“ gelöscht.`;
+  } catch (e) {
+    message(e.message, 'bad');
+  }
+});
 
 const fitness = initFtp({
+  getFtp: () => ftp,
   setFtp: (watts) => {
     ftp = watts;
     saveFtp(ftp);
@@ -380,7 +394,7 @@ const fitness = initFtp({
     showWorkout();
   },
 });
-const rides = initRides({ setView, onBack: showWorkout, onLogin: () => showTab('more'), log });
+const rides = initRides({ onTest: fitness.showTest, setView, onBack: showWorkout, onLogin: () => showTab('more'), log });
 window.addEventListener('pagehide', () => recording?.flush());
 document.addEventListener('visibilitychange', () => { if (document.hidden) recording?.flush(); });
 
@@ -425,7 +439,7 @@ $('ftp').addEventListener('input', () => {
   $('ftp-message').textContent = ftp || !$('ftp').value ? '' : 'Bitte eine ganze Zahl zwischen 50 und 600 eingeben.';
   showWorkout();
 });
-$('workout').addEventListener('change', showWorkout);
+$('workout').addEventListener('change', () => { $('own-saved').textContent = ''; showWorkout(); });
 $('start').addEventListener('click', start);
 $('pause').addEventListener('click', () => { ride.setPaused(!ride.paused); tick(); });
 $('skip').addEventListener('click', () => { ride.skip(); tick(); });
@@ -469,5 +483,5 @@ initShell({ onShow: (tab) => { if (tab === 'training') draw('preview', chosen())
 showState('getrennt');
 showHeartState('getrennt');
 showWorkout();
-people.askAtStart();
+guideAtStart(() => people.askAtStart());
 new Worker('js/ticker.js').addEventListener('message', tick);

@@ -2,6 +2,7 @@
 import { deleteRide, getRide, listRides, readPoints, updateRide } from './db.js';
 import { h } from './dom.js';
 import { encodeFit } from './fit.js';
+import { isTest, rideName, testResult } from './ftp.js';
 import { checkKey, loadAccess, loadAuto, removeAccess, saveAccess, saveAuto, uploadRide } from './intervals.js';
 import { CLIENT_ID, beginLogin, finishLogin } from './login.js';
 import { isIos } from './bluetooth.js';
@@ -24,7 +25,7 @@ function fileName({ id, ...ride }) {
   return `cockpit-${person && `${person}-`}${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.fit`;
 }
 
-export function initRides({ setView, onBack, onLogin, log }) {
+export function initRides({ setView, onBack, onLogin, onTest, log }) {
   let ride = null;
   const stats = initStats();
   let deleteAsked = 0;
@@ -35,14 +36,31 @@ export function initRides({ setView, onBack, onLogin, log }) {
     $(id).className = `message ${kind}`;
   }
 
+  // Das Ergebnis wird einmal berechnet und bei der Fahrt gespeichert, auch bei älteren Tests.
+  async function keepResult(test, points) {
+    if (test.result !== undefined || !points.length) return;
+    test.result = testResult(points);
+    await updateRide(test);
+  }
+  async function addResults(rides) {
+    for (const r of rides.filter((one) => isTest(one) && one.result === undefined)) {
+      const points = await readPoints(r.id);
+      const latest = await getRide(r.id); // könnte sich inzwischen geändert haben
+      if (!latest) continue;
+      await keepResult(latest, points);
+      r.result = latest.result;
+    }
+  }
+
   async function refresh() {
     try {
       const profile = activeProfile().id;
       const rides = (await listRides()).filter((r) => ownerOf(r) === profile);
+      await addResults(rides).catch((e) => log(`Testergebnis: ${e.message}`));
       if (profile !== activeProfile().id) return; // inzwischen gewechselt
       $('rides').replaceChildren(...rides.map((r) => h('li', {}, h('button', { type: 'button', class: 'secondary ride-item', onclick: () => open(r.id) },
-        h('strong', {}, r.name),
-        h('span', {}, `${date(r.id)} · ${clock(r.seconds)} · ${value(r.power, 'W')}${r.status === 'offen' ? ' · abgebrochen' : ''}`)))));
+        h('strong', {}, rideName(r)),
+        h('span', {}, `${date(r.id)} · ${clock(r.seconds)} · ${value(r.power, 'W')}${r.status === 'offen' ? ' · abgebrochen' : ''}`, r.result && [' · ', h('b', {}, `FTP ${r.result.ftp} W`)])))));
       $('rides-empty').hidden = rides.length > 0;
     } catch (e) {
       log(`Fahrten laden: ${e.message}`);
@@ -59,13 +77,18 @@ export function initRides({ setView, onBack, onLogin, log }) {
     $('send-hint').hidden = Boolean(access) || Boolean(ride.intervalsId);
   }
 
-  async function open(id) {
+  // fresh: direkt nach dem Fahren
+  async function open(id, fresh = false) {
     ride = await getRide(id);
     if (!ride) return back();
     const points = await readPoints(id).catch((e) => { log(`Messwerte laden: ${e.message}`); return []; });
     deleteAsked = 0;
-    $('ftp-after').hidden = true; // die Frage kommt nur direkt nach der Fahrt
-    $('sum-name').textContent = ride.name;
+    $('ftp-after').hidden = true; // die Frage zum Training kommt nur direkt nach der Fahrt
+    if (isTest(ride)) {
+      await keepResult(ride, points).catch((e) => log(`Testergebnis: ${e.message}`));
+      if (ride.result !== undefined) onTest(ride, fresh);
+    }
+    $('sum-name').textContent = rideName(ride);
     $('sum-date').textContent = `${date(ride.id)} · ${STATUS[ride.status]}`;
     stats.fill(ride, points);
     $('delete').textContent = 'Fahrt löschen';
@@ -119,7 +142,7 @@ export function initRides({ setView, onBack, onLogin, log }) {
     sending = true;
     showSend();
     try {
-      sent.intervalsId = (await uploadRide(loadAccess(ownerOf(sent)), { name: sent.name, bytes: await makeFile(sent), fileName: fileName(sent) })) ?? 'ja';
+      sent.intervalsId = (await uploadRide(loadAccess(ownerOf(sent)), { name: rideName(sent), bytes: await makeFile(sent), fileName: fileName(sent) })) ?? 'ja';
       await updateRide(sent);
       if (ride === sent) say('sum-message', 'Die Fahrt ist in Intervals.icu.', 'good');
     } finally {

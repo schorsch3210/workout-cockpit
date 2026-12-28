@@ -76,8 +76,18 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 /* --- Gespeicherte Fahrten --- */
 #rides { display: grid; gap: .6rem; margin: .6rem 0 0; padding: 0; list-style: none; }
 .ride-item { display: grid; text-align: left; }
+.ride-item b { color: var(--text); font-weight: 600; }
 .ride-item span { color: var(--muted); font-size: .85rem; font-weight: 400; }
 .summary .main dd { font-size: 2.6rem; }
+
+/* --- Anleitung --- */
+#guide ol { display: grid; gap: .7rem; margin: .8rem 0 0; padding-left: 1.4rem; }
+#guide li strong { display: block; }
+#guide h3 { margin: 1.2rem 0 .3rem; font-size: 1rem; }
+#guide details { border-top: 1px solid var(--line); }
+#guide summary { padding: .5rem 0; }
+#guide details p { margin: 0 0 .7rem; }
+#people-guide { margin-bottom: .6rem; }
 
 /* --- Was ist neu? --- */
 #news ul { display: grid; gap: .4rem; margin: .6rem 0 0; padding-left: 1.2rem; }
@@ -93,15 +103,25 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .cell { display: grid; grid-template-columns: 1fr 2.6rem; align-items: baseline; column-gap: .3rem; }
 .stats small { text-align: left; color: var(--muted); font-size: .8rem; font-weight: 400; }
 #sum-energy { margin-bottom: 0; }
+.course-top { display: grid; align-items: center; min-height: 3.2rem; margin-bottom: .4rem; }
+.course-top p { margin: 0; }
+#course-values:not([hidden]) { display: flex; justify-content: space-between; gap: .6rem; font-variant-numeric: tabular-nums; }
+#course-values b { display: block; font-size: 1.15rem; line-height: 1.3; }
+#course-values span { color: var(--muted); font-size: .8rem; }
+#course { touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
 #course svg { display: block; }
+.course-title { fill: var(--text); font-size: 12px; font-weight: 600; }
+.grid { stroke: var(--text); opacity: .16; }
+.course-area { fill: var(--bad); opacity: .18; }
+.cursor { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.cursor-dot { fill: var(--bad); stroke: var(--text); stroke-width: 1.5; }
 .course { fill: var(--zone); shape-rendering: crispEdges; }
 .course-goal, .course-heart { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; }
-.course-heart { stroke: var(--bad); stroke-width: 2; }
+.course-heart { stroke: var(--bad); stroke-width: 2.5; }
 .legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .5rem 0 0; }
 .legend i { display: inline-block; width: .9rem; height: .25rem; margin-right: .4rem; border-radius: 2px; vertical-align: middle; }
 .ridden { background: linear-gradient(90deg, var(--z1), var(--z2), var(--z3)); }
 .planned { background: var(--text); }
-.beats { background: var(--bad); }
 #more-values { display: grid; gap: .9rem; margin: .8rem 0 0; }
 #more-values > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 .8rem; }
 #more-values dt { color: var(--text); font-size: 1rem; }
@@ -116,7 +136,10 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 .stack { display: grid; gap: .7rem; }
 .stack p { margin: 0; }
 
-#edit { margin-bottom: .6rem; }
+#own-row { display: grid; grid-template-columns: 1.7fr 1fr; gap: .6rem; margin-bottom: .6rem; }
+#own-row button { padding-inline: .4rem; }
+#edit:has(+ [hidden]) { grid-column: 1 / -1; }
+#own-row:has(#edit[hidden]) { display: none; }
 #own-saved { margin: 0 0 .8rem; }
 #ios-help ol { display: grid; gap: .4rem; margin: 0; padding-left: 1.3rem; }
 #login { margin-bottom: .8rem; }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RAMP_TEST, adjustFtp, bestMinute, estimateFtp, testResult, validWeight } from '../js/ftp.js';
+import { RAMP_TEST, adjustFtp, bestMinute, estimateFtp, isTest, rideName, testResult, validWeight } from '../js/ftp.js';
 import { totalSeconds, validate } from '../js/model.js';
 import { createRide, rideParts } from '../js/ride.js';
 
@@ -26,13 +26,19 @@ test('beste Minute, ohne Pausen dazwischen und mit einzelnen Lücken', () => {
   assert.equal(bestMinute([...run(Array(30).fill(300)), ...run(Array(30).fill(300), 5000)]), null);
   assert.equal(bestMinute(run([...Array(58).fill(150), null, null])), 150);
 });
-test('Stufentest ist ein gültiges Training und liefert 75 % der besten Minute', () => {
+test('Rampentest ist ein gültiges Training und liefert 75 % der besten Minute', () => {
   assert.deepEqual(validate(RAMP_TEST), []);
   assert.equal(totalSeconds(RAMP_TEST), 1920);
   assert.deepEqual(rideParts(RAMP_TEST, 200).slice(1, 4).map((p) => p.from), [92, 104, 116]);
-  const points = run(Array(120).fill(240));
-  assert.deepEqual(testResult(points, 9), { best: 240, ftp: 180 });
-  assert.equal(testResult(points, 3), null);
+  assert.deepEqual(testResult(run([...Array(420).fill(100), ...Array(60).fill(240)])), { best: 240, ftp: 180, complete: false });
+  assert.equal(testResult(run(Array(479).fill(240))), null);
+  assert.equal(testResult(run(Array(1919).fill(240))).complete, true);
+});
+test('erkennt Tests aus früheren Versionen und zeigt den neuen Namen', () => {
+  assert.equal(rideName({ name: 'Stufentest' }), 'Rampentest (FTP-Test)');
+  assert.ok(isTest({ name: 'Rampentest (FTP-Test)', test: true }));
+  assert.equal(rideName({ name: 'Stufentest', plan: { tss: 50, intensity: 80 } }), 'Stufentest'); // ein eigenes Training mit diesem Namen
+  assert.ok(!isTest({ name: 'Kurztest 5 min' }));
 });
 test('durchschnittliche Intensität einer Fahrt', () => {
   const ride = createRide(rideParts({ target: 'POWER', unit: 'W', blocks: [{ type: 'step', seconds: 100, low: 200, high: 200 }] }, 200));

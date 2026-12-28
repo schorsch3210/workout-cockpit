@@ -1,9 +1,9 @@
 // Oberfläche rund um den FTP: Schätzung vor der Fahrt, Vorschlag nach der Fahrt.
-import { MIN_SECONDS, adjustFtp, estimateFtp, isEasyByDesign, testResult, validWeight } from './ftp.js';
+import { MIN_SECONDS, adjustFtp, estimateFtp, isEasyByDesign, validWeight } from './ftp.js';
 
 const $ = (id) => document.getElementById(id);
 
-export function initFtp({ setFtp }) {
+export function initFtp({ getFtp, setFtp }) {
   let ask = null;      // Angaben zur Fahrt, solange die Frage offen ist
   let proposal = null;
 
@@ -50,18 +50,21 @@ export function initFtp({ setFtp }) {
 
   return {
     reset() { $('weight').value = ''; $('estimate').textContent = ''; $('ftp-help').open = false; },
-    // Direkt nach einer Fahrt aufrufen. part: letzter Abschnitt, complete: ganz bis zum Ende gefahren
-    afterRide({ workout, points, ftp, factor, intensity, part, complete }) {
-      if (workout.test) {
-        const result = testResult(points, part);
-        if (!result) return show({ title: 'Stufentest', text: 'Der Test war zu kurz für ein Ergebnis. Dein FTP bleibt unverändert.' });
-        const more = complete ? ' Du hast alle Stufen geschafft. Mach den Test an einem anderen Tag mit dem neuen Wert noch einmal.' : '';
-        return show({
-          title: 'Ergebnis vom Stufentest',
-          text: `Deine beste Minute: ${result.best} W. Daraus ergibt sich ein FTP von etwa ${result.ftp} W (bisher ${ftp} W).${more} Rolle jetzt noch ein paar Minuten locker aus.`,
-          watts: result.ftp === ftp ? null : result.ftp,
-        });
-      }
+    // Ergebnis eines Rampentests, direkt danach (fresh) oder später beim Öffnen der Fahrt
+    showTest({ result, ftp: before }, fresh) {
+      if (!result) return show({ title: 'Rampentest', text: 'Der Test war zu kurz für ein Ergebnis. Dein FTP bleibt unverändert.' });
+      const current = getFtp();
+      const text = [
+        `Deine beste Minute: ${result.best} W. Daraus ergibt sich ein FTP von etwa ${result.ftp} W.`,
+        `Beim Test waren ${before} W eingetragen${current && current !== before && current !== result.ftp ? `, jetzt sind es ${current} W` : ''}.`,
+        current === result.ftp && 'Das Ergebnis ist bereits dein FTP.',
+        result.complete && 'Du hast alle Stufen geschafft. Mach den Test an einem anderen Tag mit dem neuen Wert noch einmal.',
+        fresh && 'Rolle jetzt noch ein paar Minuten locker aus.',
+      ];
+      return show({ title: 'Ergebnis vom Rampentest', text: text.filter(Boolean).join(' '), watts: current === result.ftp ? null : result.ftp });
+    },
+    // Direkt nach einer gewöhnlichen Fahrt aufrufen
+    afterRide({ points, ftp, factor, intensity }) {
       if (points.length < MIN_SECONDS) return undefined;
       ask = { ftp, factor, intensity };
       return show({ title: 'Wie war das Training?', text: 'Damit passe ich auf Wunsch deinen FTP an.', choices: true });

@@ -8,6 +8,13 @@ import { listOwn, removeOwn, renameOwn, saveOwn } from './own.js';
 
 const $ = (id) => document.getElementById(id);
 
+// Fragt nach und löscht ein eigenes Training. Gibt zurück, ob es gelöscht wurde.
+export function confirmDelete({ id, name }) {
+  if (!confirm(`„${name}“ endgültig aus „Eigene Trainings“ löschen? Gefahrene Fahrten bleiben erhalten.`)) return false;
+  removeOwn(id);
+  return true;
+}
+
 // onDone(id, text): zurück zur Auswahl. id gehört zum gespeicherten Training, ohne Speichern fehlt sie.
 export function initEditor({ onDone, onList }) {
   let ftp = null;
@@ -95,11 +102,10 @@ export function initEditor({ onDone, onList }) {
     $('templates').querySelector('summary').focus();
   }
 
-  function remove({ id, name }) {
-    if (!confirm(`„${name}“ endgültig aus „Eigene Trainings“ löschen? Gefahrene Fahrten bleiben erhalten.`)) return;
+  function remove(w) {
     try {
-      removeOwn(id);
-      say('own-message', `„${name}“ gelöscht.`, 'good');
+      if (!confirmDelete(w)) return;
+      say('own-message', `„${w.name}“ gelöscht.`, 'good');
     } catch (e) {
       say('own-message', e.message, 'bad');
     }

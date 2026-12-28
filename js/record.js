@@ -28,10 +28,11 @@ export function summarize(points) {
   };
 }
 
+// test: ist es der Rampentest?
 // plan: geplante Belastung { tss, intensity }, falls bekannt
 // status: 'offen' (läuft noch oder wurde abgebrochen) | 'fertig' | 'beendet' (vorzeitig)
 // write(ride, from, points) speichert die Übersicht und die neuen Punkte ab Nummer from.
-export function createRecording({ name, ftp, plan, profile = 1, write, onSaved = () => {} }) {
+export function createRecording({ name, ftp, plan, test, profile = 1, write, onSaved = () => {} }) {
   const points = [];
   let id = null;
   let status = 'offen';
@@ -49,7 +50,7 @@ export function createRecording({ name, ftp, plan, profile = 1, write, onSaved =
       const from = saved;
       const part = points.slice(from);
       const now = status;
-      await write({ id, name, ftp, plan, profile, status: now, ...summarize(points.slice(0, from + part.length)) }, from, part);
+      await write({ id, name, ftp, plan, test, profile, status: now, ...summarize(points.slice(0, from + part.length)) }, from, part);
       saved = from + part.length;
       savedStatus = now;
       onSaved(null);

@@ -18,6 +18,7 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
 - [x] **Auswertung:** Ø und max. für Watt, Puls, Trittfrequenz und Tempo, Strecke, Energie, Verlauf. Für Fortgeschrittene zum Ausklappen
   TSS, IF, NP, VI und Zeit in den Zonen (Wunsch des Nutzers, 27.12.2026). Alles aus den Messpunkten berechnet, gilt also auch für alte
   Fahrten. Tempo und Strecke erst ab dem 27.12.2026, es sind Richtwerte vom Trainer. Sie stehen auch in der FIT-Datei.
+- [x] **Anleitung „So funktioniert’s“:** beim ersten Öffnen, danach unter „Mehr“ und bei „Wer fährt?“ (28.12.2026).
 - [x] **4. Export (freiwillig):** Senden an Intervals.icu und FIT-Datei für Garmin Connect, Strava und andere.
   FIT-Datei mit dem Garmin-SDK geprüft, echtes Senden an Intervals.icu klappt (26.12.2026).
   Kein direktes Senden an Garmin (Zugang nur für Firmen), Wahoo oder Suunto (bräuchte Anmeldung über einen eigenen Server oder Partnerzugang).
@@ -27,8 +28,8 @@ Stand: 23.12.2026. Ziel: öffnen, Training wählen, losfahren. Ohne Radcomputer,
 - [ ] **iPhone und iPad:** Dort fehlt Web Bluetooth, deshalb mit dem kostenlosen Browser „Bluefy“ (mindestens iOS 17.5).
   Angepasst und mit nachgestelltem Bluefy geprüft (26.12.2026), Test am echten iPhone steht aus. Genügt es nicht: echte App.
 - [x] **FTP unbekannt:** Startwert aus Gewicht und Trainingsstand (1,5 / 2 / 2,5 W pro kg), Frage nach Fahrten ab 10 min
-  (höchstens 15 % Änderung, nur mit Zustimmung) und Stufentest (jede Minute 6 % mehr, FTP = 75 % der besten Minute).
-  Stufentest am echten Kickr getestet (26.12.2026).
+  (höchstens 15 % Änderung, nur mit Zustimmung) und Rampentest (bis 0.9.1 „Stufentest“, jede Minute 6 % mehr, FTP = 75 % der besten Minute).
+  Am echten Kickr getestet (26.12.2026). Das Ergebnis bleibt bei der Fahrt gespeichert und lässt sich später übernehmen.
 - [x] **Fahrerprofile:** Mehrere Personen teilen sich ein Gerät. Eigener FTP, eigene Fahrten, eigenes Intervals.icu (freiwillig).
   Frage „Wer fährt?“ beim Öffnen, Fahrten lassen sich umhängen. Profile ordnen nur, sie sind kein Zugriffsschutz.
 - [x] **Pulsgurt:** Der Polar H10 funktioniert (26.12.2026).

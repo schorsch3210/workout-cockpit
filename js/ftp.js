@@ -1,4 +1,4 @@
-// FTP finden: grobe Schätzung, Anpassung nach einer Fahrt, Stufentest. Reine Rechenlogik.
+// FTP finden: grobe Schätzung, Anpassung nach einer Fahrt, Rampentest. Reine Rechenlogik.
 import { ramp, step } from './model.js';
 
 const LIMIT = { min: 50, max: 600 };
@@ -24,19 +24,24 @@ export function adjustFtp({ ftp, answer, factor = 1, intensity }) {
 }
 export const isEasyByDesign = (intensity) => intensity < HARD;
 
-// --- Stufentest ---
+// --- Rampentest ---
 // 5 Minuten einfahren, dann jede Minute 6 % mehr. Der FTP ist etwa 75 % der besten Minute.
 const FIRST = 46;
 const RISE = 6;
 const STEPS = 27; // bis 202 %, damit auch eine viel zu tiefe Schätzung reicht
 export const RAMP_TEST = {
-  name: 'Stufentest', test: true, target: 'POWER', unit: '%',
+  name: 'Rampentest (FTP-Test)', test: true, target: 'POWER', unit: '%',
   blocks: [
     ramp(300, 40, FIRST, { label: 'Einfahren' }),
     ...Array.from({ length: STEPS }, (_, i) => step(60, FIRST + i * RISE, FIRST + i * RISE, { label: `Stufe ${i + 1}` })),
   ],
 };
-const MIN_PART = 4; // mindestens drei ganze Stufen
+const MIN_TEST = 300 + 3 * 60; // Sekunden: Einfahren und mindestens drei ganze Stufen
+const FULL_TEST = 300 + STEPS * 60;
+
+// Bis Version 0.9.1 hieß er „Stufentest“ und war nur am Namen zu erkennen.
+export const isTest = (ride) => Boolean(ride.test) || (ride.name === 'Stufentest' && !ride.plan);
+export const rideName = (ride) => (isTest(ride) ? RAMP_TEST.name : ride.name);
 
 // points wie in record.js. Beste Minute am Stück oder null.
 export function bestMinute(points) {
@@ -50,8 +55,8 @@ export function bestMinute(points) {
   }
   return best;
 }
-// part: Nummer des Abschnitts, in dem der Test endete (0 = Einfahren)
-export function testResult(points, part) {
-  const best = part >= MIN_PART ? bestMinute(points) : null;
-  return best === null ? null : { best: Math.round(best), ftp: within(best * 0.75) };
+// Ergebnis eines Rampentests oder null, wenn er zu kurz war. complete: alle Stufen geschafft
+export function testResult(points) {
+  const best = points.length >= MIN_TEST ? bestMinute(points) : null;
+  return best === null ? null : { best: Math.round(best), ftp: within(best * 0.75), complete: points.length >= FULL_TEST - 2 };
 }
