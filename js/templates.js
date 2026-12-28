@@ -9,7 +9,7 @@ const MIN = 60;
 const LEVELS = {
   recovery: { power: [50], hr: [65, 75] },
   pause: { power: [50], hr: [70, 80] },
-  endurance: { power: [70], hr: [80, 87] },
+  endurance: { power: [65], hr: [78, 85] },
   tempo: { power: [80], hr: [89, 93] },
   sweetspot: { power: [90], hr: [92, 96] },
   threshold: { power: [95], hr: [96, 100] },
@@ -28,15 +28,16 @@ function tools(kind) {
   const hr = kind === 'hr';
   return {
     at,
-    warmup: (min) => ramp(min * MIN, hr ? 65 : 45, hr ? 80 : 70, { label: 'Einfahren' }),
-    cooldown: (min) => ramp(min * MIN, hr ? 80 : 65, hr ? 65 : 45, { label: 'Ausfahren' }),
+    // to: Ende der Rampe in % FTP. Vor lockeren Trainings nur bis 65, vor harten bis 70.
+    warmup: (min, to = 70) => ramp(min * MIN, hr ? 65 : 55, hr ? 80 : to, { label: 'Einfahren' }),
+    cooldown: (min) => ramp(min * MIN, hr ? 80 : 65, hr ? 65 : 55, { label: 'Ausfahren' }),
     rest: (min) => at('pause', min * MIN, { label: 'Pause' }),
   };
 }
 
 const intervals = (level, label, extra) => (count, min, restMin) => ({
   label: `${count} × ${min} min`,
-  build: (t) => [t.warmup(10), repeat(count, t.at(level, min * MIN, { label, ...extra }), t.rest(restMin)), t.cooldown(10)],
+  build: (t) => [t.warmup(10, level === 'tempo' ? 65 : 70), repeat(count, t.at(level, min * MIN, { label, ...extra }), t.rest(restMin)), t.cooldown(10)],
 });
 
 const tempo = intervals('tempo', 'Tempo', CADENCE);
@@ -67,7 +68,7 @@ export const TEMPLATES = [
     hr: true,
     variants: [60, 90, 120, 180].map((min) => ({
       label: `${min} min`,
-      build: (t) => [t.warmup(10), t.at('endurance', (min - 15) * MIN, { label: 'Grundlage', ...CADENCE }), t.cooldown(5)],
+      build: (t) => [t.warmup(10, 65), t.at('endurance', (min - 15) * MIN, { label: 'Grundlage', ...CADENCE }), t.cooldown(5)],
     })),
   },
   { name: 'Tempo', text: 'Zügig, aber kontrolliert. Für längere Belastungen am Stück.', hr: true, variants: [tempo(2, 15, 5), tempo(3, 15, 5), tempo(3, 20, 5)] },

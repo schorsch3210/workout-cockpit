@@ -2,6 +2,11 @@
 // Bis 1.0 mit 0.9.1, 0.9.2 und so weiter. Danach neue Funktion: zweite Stelle erhöhen (1.1). Kleine Korrektur: dritte Stelle (1.0.1). Auch in package.json ändern.
 export const VERSIONS = [
   {
+    version: '0.9.3',
+    date: '28.12.2026',
+    news: ['Fertige Trainings angepasst: „Grundlage“ mit 65 % statt 70 % vom FTP, dazu Einfahren und Ausfahren mit neuen Werten'],
+  },
+  {
     version: '0.9.2',
     date: '28.12.2026',
     news: [
