@@ -87,7 +87,7 @@ dd { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-
 #guide details { border-top: 1px solid var(--line); }
 #guide summary { padding: .5rem 0; }
 #guide details p { margin: 0 0 .7rem; }
-#people-guide { margin-bottom: .6rem; }
+#people-guide { margin-block: 1.2rem .6rem; }
 
 /* --- Was ist neu? --- */
 #news ul { display: grid; gap: .4rem; margin: .6rem 0 0; padding-left: 1.2rem; }
